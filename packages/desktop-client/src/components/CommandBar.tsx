@@ -334,7 +334,9 @@ export function CommandBar() {
       onSelect: ({ id }) => {
         clearPreview();
         setOpen(false);
-        setAppearance(id as 'light' | 'dark' | 'auto');
+        if (id === 'light' || id === 'dark' || id === 'auto') {
+          setAppearance(id);
+        }
       },
     },
     {

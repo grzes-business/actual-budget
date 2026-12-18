@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 import type { DarkTheme, LightTheme } from '@actual-app/core/types/prefs';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
@@ -11,7 +13,7 @@ import {
   parseSavedCustomThemes,
   serializeInstalledTheme,
 } from '#style/customThemes';
-import type { InstalledTheme } from '#style/customThemes';
+import type { BaseTheme, InstalledTheme } from '#style/customThemes';
 import type { ThemePreview } from '#style/themePreview';
 
 export type ThemeMode = 'light' | 'dark';
@@ -21,13 +23,13 @@ export type ThemeChoice = ThemePreview & {
   mode: ThemeMode;
 };
 
-const builtInThemes: ThemeChoice[] = [
-  { id: 'light', name: 'Light', mode: 'light', base: 'light' },
-  { id: 'dark', name: 'Dark', mode: 'dark', base: 'dark' },
-  { id: 'midnight', name: 'Midnight', mode: 'dark', base: 'midnight' },
-  { id: 'graphite', name: 'Graphite', mode: 'dark', base: 'graphite' },
-  { id: 'paper', name: 'Paper', mode: 'light', base: 'paper' },
-];
+function isLightTheme(base: BaseTheme): base is LightTheme {
+  return base === 'light' || base === 'paper';
+}
+
+function isDarkTheme(base: BaseTheme): base is DarkTheme {
+  return base === 'dark' || base === 'midnight' || base === 'graphite';
+}
 
 function customChoices(
   custom: InstalledTheme | null,
@@ -47,6 +49,14 @@ function customChoices(
 }
 
 export function useThemeChoices() {
+  const { t } = useTranslation();
+  const builtInThemes: ThemeChoice[] = [
+    { id: 'light', name: t('Light'), mode: 'light', base: 'light' },
+    { id: 'dark', name: t('Dark'), mode: 'dark', base: 'dark' },
+    { id: 'midnight', name: t('Midnight'), mode: 'dark', base: 'midnight' },
+    { id: 'graphite', name: t('Graphite'), mode: 'dark', base: 'graphite' },
+    { id: 'paper', name: t('Paper'), mode: 'light', base: 'paper' },
+  ];
   const [appearance, setAppearance] = useTheme();
   const [light, setLight] = usePreferredLightTheme();
   const [dark, setDark] = usePreferredDarkTheme();
@@ -105,10 +115,10 @@ export function useThemeChoices() {
     }
     if (choice.mode === 'light') {
       setLightJson(serializeInstalledTheme(choice.custom ?? null));
-      if (!choice.custom) setLight(choice.base as LightTheme);
+      if (!choice.custom && isLightTheme(choice.base)) setLight(choice.base);
     } else {
       setDarkJson(serializeInstalledTheme(choice.custom ?? null));
-      if (!choice.custom) setDark(choice.base as DarkTheme);
+      if (!choice.custom && isDarkTheme(choice.base)) setDark(choice.base);
     }
   }
 
