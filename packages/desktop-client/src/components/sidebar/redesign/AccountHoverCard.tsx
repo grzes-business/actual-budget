@@ -2,14 +2,11 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import {
-  SvgArrowButtonDown1,
-  SvgArrowButtonUp1,
-} from '@actual-app/components/icons/v2';
+import { SvgChevronRight } from '@actual-app/components/icons/v3';
 import { SpaceBetween } from '@actual-app/components/space-between';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
+import { layout, theme } from '@actual-app/components/theme';
 import { spacing } from '@actual-app/components/tokens';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
@@ -73,11 +70,17 @@ export function AccountHoverCard({
               className="hover-visible"
             >
               <SpaceBetween gap={spacing.xxs}>
-                {showBalanceHistory === 'true' ? (
-                  <SvgArrowButtonUp1 width={10} height={10} />
-                ) : (
-                  <SvgArrowButtonDown1 width={10} height={10} />
-                )}
+                <SvgChevronRight
+                  width={16}
+                  height={16}
+                  aria-hidden
+                  style={{
+                    transform:
+                      showBalanceHistory === 'true'
+                        ? 'rotate(-90deg)'
+                        : 'rotate(90deg)',
+                  }}
+                />
               </SpaceBetween>
             </Button>
           </SpaceBetween>
@@ -100,7 +103,13 @@ export function AccountHoverCard({
           )}
         </View>
       }
-      style={{ ...styles.tooltip, borderRadius: '0px 5px 5px 0px' }}
+      style={{
+        ...styles.tooltip,
+        borderStartEndRadius: layout.radiusSm,
+        borderEndEndRadius: layout.radiusSm,
+        borderStartStartRadius: 0,
+        borderEndStartRadius: 0,
+      }}
       placement="right top"
       triggerProps={{
         delay: 1000,

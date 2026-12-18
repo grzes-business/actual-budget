@@ -26,6 +26,7 @@ export function FloatableSidebar() {
 
   return isNarrowWidth ? null : (
     <View
+      inert={newSidebarUIEnabled && sidebarShouldFloat && sidebar.hidden}
       onMouseOver={
         sidebarShouldFloat
           ? e => {

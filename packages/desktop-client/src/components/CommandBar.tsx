@@ -57,6 +57,12 @@ type SearchSection = {
   onSelect: (item: Pick<SearchableItem, 'id'>) => void;
 };
 
+const OPEN_COMMAND_BAR = 'actual:open-command-bar';
+
+export function openCommandBar() {
+  document.dispatchEvent(new Event(OPEN_COMMAND_BAR));
+}
+
 function BalanceRow<
   SheetName extends SheetNames,
   FieldName extends SheetFields<SheetName>,
@@ -137,22 +143,27 @@ export function CommandBar() {
 
   const accounts = allAccounts.filter(acc => !acc.closed);
 
-  const openEventListener = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        // Do not open CommandBar if a modal is already open
-        if (modalStack.length > 0) return;
+  useEffect(() => {
+    function openIfNoModal() {
+      if (modalStack.length === 0) {
         setOpen(true);
       }
-    },
-    [modalStack.length],
-  );
+    }
 
-  useEffect(() => {
-    document.addEventListener('keydown', openEventListener);
-    return () => document.removeEventListener('keydown', openEventListener);
-  }, [openEventListener]);
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        openIfNoModal();
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener(OPEN_COMMAND_BAR, openIfNoModal);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener(OPEN_COMMAND_BAR, openIfNoModal);
+    };
+  }, [modalStack.length]);
 
   const handleNavigate = useCallback(
     (path: string) => {

@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
 import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { radius, spacing } from '@actual-app/components/tokens';
+import { layout, theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
 
@@ -14,7 +14,7 @@ import { AccountTree } from './AccountTree';
 import { CollapseChevron } from './CollapseChevron';
 import { CountPill } from './CountPill';
 import { SidebarBalance } from './SidebarBalance';
-import { sectionLabelStyle } from './styles';
+import { sectionLabelStyle, selectedRowStyle } from './styles';
 import { SyncErrorRollup } from './SyncErrorRollup';
 import type { GroupBucket, SidebarAccountSide } from './useSidebarAccountTree';
 
@@ -56,10 +56,12 @@ export function SideGroup({
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          gap: spacing.xs,
-          paddingBlock: spacing.xs,
+          gap: spacing.xxs,
+          paddingBlock: spacing.xxs,
           paddingLeft: spacing.xs,
           paddingRight: spacing.sm,
+          borderRadius: layout.radiusSm,
+          '&:has(a[aria-current="page"])': selectedRowStyle,
         }}
       >
         <Button
@@ -79,7 +81,7 @@ export function SideGroup({
           style={{
             padding: spacing.xxs,
             flexShrink: 0,
-            borderRadius: radius.sm,
+            borderRadius: layout.radiusSm,
           }}
         >
           <CollapseChevron isOpen={isOpen} />
@@ -95,10 +97,11 @@ export function SideGroup({
             gap: spacing.xs,
             flex: 1,
             minWidth: 0,
+            borderRadius: layout.radiusSm,
             textDecoration: 'none',
             color: theme.sidebarItemText,
           }}
-          activeStyle={{ color: theme.sidebarItemTextSelected }}
+          activeStyle={{ color: selectedRowStyle.color }}
         >
           <Text style={sectionLabelStyle}>{label}</Text>
           {!isOpen && <CountPill count={sideData.accountCount} />}

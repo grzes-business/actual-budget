@@ -23,6 +23,20 @@ const SETTINGS_SECTION_IDS = [
   'bank-sync',
 ] as const;
 
+export const MANAGE_SIDEBAR_ITEM_IDS = [
+  'payees',
+  'rules',
+  'tags',
+  'bank-sync',
+] as const;
+
+const REDESIGNED_SIDEBAR_ITEM_IDS = [
+  'budget',
+  'reports',
+  'schedules',
+  ...MANAGE_SIDEBAR_ITEM_IDS,
+] as const satisfies readonly SidebarMenuItemId[];
+
 export type SettingsSectionId = (typeof SETTINGS_SECTION_IDS)[number];
 
 export function isSettingsSection(
@@ -51,10 +65,15 @@ function isKnownItemId(id: unknown): id is SidebarMenuItemId {
   return SIDEBAR_MENU_ITEM_IDS.some(itemId => itemId === id);
 }
 
-export function getDefaultSidebarMenuItems(): SidebarMenuItem[] {
-  return SIDEBAR_MENU_ITEM_IDS.map(id => ({
+export function getDefaultSidebarMenuItems(
+  useRedesignDefaults = false,
+): SidebarMenuItem[] {
+  const ids = useRedesignDefaults
+    ? REDESIGNED_SIDEBAR_ITEM_IDS
+    : SIDEBAR_MENU_ITEM_IDS;
+  return ids.map(id => ({
     id,
-    hidden: isHiddenByDefault(id),
+    hidden: !useRedesignDefaults && isHiddenByDefault(id),
   }));
 }
 
@@ -67,6 +86,7 @@ export function getSidebarMenuItemPath(
 
 export function parseSidebarMenuItems(
   raw: string | undefined,
+  useRedesignDefaults = false,
 ): SidebarMenuItem[] {
   let saved: SidebarMenuItem[] = [];
 
@@ -97,12 +117,14 @@ export function parseSidebarMenuItems(
     }
   }
 
-  for (const [defaultIdx, item] of getDefaultSidebarMenuItems().entries()) {
+  const defaults = getDefaultSidebarMenuItems(useRedesignDefaults);
+  for (const [defaultIdx, item] of defaults.entries()) {
     if (saved.some(savedItem => savedItem.id === item.id)) {
       continue;
     }
     const insertAt = saved.findIndex(
-      savedItem => SIDEBAR_MENU_ITEM_IDS.indexOf(savedItem.id) > defaultIdx,
+      savedItem =>
+        defaults.findIndex(item => item.id === savedItem.id) > defaultIdx,
     );
     if (insertAt === -1) {
       saved.push(item);

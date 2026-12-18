@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import { SvgRemove } from '@actual-app/components/icons/v2';
+import { SvgClose } from '@actual-app/components/icons/v3';
 import { InitialFocus } from '@actual-app/components/initial-focus';
 import { Input } from '@actual-app/components/input';
 import { theme } from '@actual-app/components/theme';
@@ -52,7 +52,7 @@ export function AccountSearchField({
         onPress={onClose}
         style={{ color: theme.sidebarTextSubdued, padding: spacing.xxs }}
       >
-        <SvgRemove width={9} height={9} />
+        <SvgClose width={16} height={16} aria-hidden />
       </Button>
     </View>
   );

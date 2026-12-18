@@ -24,12 +24,14 @@ export function hasMacOSWindowButtons() {
 type SidebarShellProps = {
   defaultWidth?: number;
   className?: string;
+  showDivider?: boolean;
   children: ReactNode;
 };
 
 export function SidebarShell({
   defaultWidth = 240,
   className,
+  showDivider = false,
   children,
 }: SidebarShellProps) {
   const hasWindowButtons = hasMacOSWindowButtons();
@@ -84,6 +86,9 @@ export function SidebarShell({
               color: theme.sidebarItemText,
               height: '100%',
               backgroundColor: theme.sidebarBackground,
+              borderInlineEnd: showDivider
+                ? `1px solid ${theme.sidebarBorder}`
+                : undefined,
               '& .float': {
                 opacity: isFloating ? 1 : 0,
                 transition: 'opacity .25s, width .25s',

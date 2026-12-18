@@ -20,6 +20,7 @@
     "./icons/v0": "./src/icons/v0/index.ts",
     "./icons/v1": "./src/icons/v1/index.ts",
     "./icons/v2": "./src/icons/v2/index.ts",
+    "./icons/v3": "./src/icons/v3/index.ts",
     "./icons/AnimatedLoading": "./src/icons/AnimatedLoading.tsx",
     "./icons/Loading": "./src/icons/Loading.tsx",
     "./aligned-text": "./src/AlignedText.tsx",

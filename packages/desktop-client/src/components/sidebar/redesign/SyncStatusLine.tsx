@@ -1,11 +1,5 @@
-import type { ComponentType, SVGProps } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  SvgCloudCheck,
-  SvgCloudWarning,
-} from '@actual-app/components/icons/v1';
-import { SvgCloudUnknown } from '@actual-app/components/icons/v2';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
@@ -17,9 +11,6 @@ import { useSyncStatus } from '#hooks/useSyncStatus';
 import type { SyncState } from '#hooks/useSyncStatus';
 
 type SyncPresentation = {
-  Icon:
-    | ComponentType<SVGProps<SVGElement>>
-    | ComponentType<SVGProps<SVGSVGElement>>;
   color: string;
   label: string;
 };
@@ -34,37 +25,30 @@ export function SyncStatusLine() {
     SyncPresentation
   > = {
     'no-server': {
-      Icon: SvgCloudUnknown,
       color: theme.sidebarTextSubdued,
       label: t('Local only'),
     },
     syncing: {
-      Icon: SvgCloudCheck,
-      color: theme.sidebarTextSubdued,
+      color: theme.sidebarItemBackgroundPending,
       label: t('Syncing…'),
     },
     error: {
-      Icon: SvgCloudWarning,
       color: theme.sidebarTextFailed,
       label: t('Sync error'),
     },
     offline: {
-      Icon: SvgCloudUnknown,
       color: theme.sidebarTextSubdued,
       label: t('Offline'),
     },
     local: {
-      Icon: SvgCloudUnknown,
       color: theme.sidebarTextSubdued,
       label: t('Local file'),
     },
     disabled: {
-      Icon: SvgCloudUnknown,
       color: theme.sidebarTextSubdued,
       label: t('Sync disabled'),
     },
     synced: {
-      Icon: SvgCloudCheck,
       color: theme.sidebarTextPositive,
       label: t('Synced'),
     },
@@ -76,7 +60,7 @@ export function SyncStatusLine() {
       : isSyncing
         ? 'syncing'
         : (syncState ?? 'synced');
-  const { Icon, color, label } = presentations[statusKey];
+  const { color, label } = presentations[statusKey];
 
   return (
     <View
@@ -87,7 +71,16 @@ export function SyncStatusLine() {
         marginTop: 1,
       }}
     >
-      <Icon width={10} height={10} style={{ flexShrink: 0, color }} />
+      <View
+        aria-hidden
+        style={{
+          width: 6,
+          height: 6,
+          flexShrink: 0,
+          borderRadius: '50%',
+          backgroundColor: color,
+        }}
+      />
       <Text
         style={{
           fontSize: 11,

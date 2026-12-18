@@ -15,7 +15,7 @@ export function CountPill({ count }: CountPillProps) {
         paddingInline: spacing.xs,
         borderRadius: radius.pill,
         backgroundColor: theme.sidebarControlBackground,
-        color: theme.sidebarTextMuted,
+        color: theme.sidebarTextSubdued,
         flexShrink: 0,
       }}
     >

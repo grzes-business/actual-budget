@@ -18,6 +18,7 @@ vi.mock('#hooks/useIsTestEnv', () => ({
 
 function renderNav(initialPath: string, sidebarMenuItems?: unknown[]) {
   const store = createTestAppStore();
+  store.dispatch(mergeSyncedPrefs({ 'flags.newSidebarUI': 'false' }));
   if (sidebarMenuItems) {
     store.dispatch(
       mergeSyncedPrefs({

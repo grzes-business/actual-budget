@@ -1,3 +1,4 @@
+import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import type { SyncedPrefs } from '@actual-app/core/types/prefs';
 
 import {
@@ -9,6 +10,7 @@ import type {
   SidebarMenuItem,
   SidebarMenuItemId,
 } from '#components/sidebar/sidebarMenu';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useIsTestEnv } from '#hooks/useIsTestEnv';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import { useSyncServerStatus } from '#hooks/useSyncServerStatus';
@@ -19,6 +21,8 @@ export function useSidebarMenu() {
   const dispatch = useDispatch();
   const [itemsPref] = useSyncedPref('sidebar-menu-items');
   const [startPagePref] = useSyncedPref('sidebar-start-page');
+  const { isNarrowWidth } = useResponsive();
+  const newSidebarUIEnabled = useFeatureFlag('newSidebarUI');
   const syncServerStatus = useSyncServerStatus();
   const isTestEnv = useIsTestEnv();
   const isUsingServer = syncServerStatus !== 'no-server' || isTestEnv;
@@ -26,7 +30,10 @@ export function useSidebarMenu() {
   const isItemAvailable = (id: SidebarMenuItemId) =>
     id !== 'bank-sync' || isUsingServer;
 
-  const items = parseSidebarMenuItems(itemsPref);
+  const items = parseSidebarMenuItems(
+    itemsPref,
+    newSidebarUIEnabled && !isNarrowWidth,
+  );
   const availableItems = items.filter(item => isItemAvailable(item.id));
   const sidebarItems = availableItems.filter(item => !item.hidden);
   const settingsItems = availableItems.filter(item => item.hidden);
