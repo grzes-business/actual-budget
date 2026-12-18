@@ -221,8 +221,7 @@ export const theme = {
   reportsNumberNeutral: 'var(--color-reportsNumberNeutral)',
   budgetNumberPositive: 'var(--color-budgetNumberPositive)',
   budgetNumberNegative: 'var(--color-budgetNumberNegative)',
-  budgetNumberNegativeBackground:
-    'var(--color-budgetNumberNegativeBackground)',
+  budgetNumberNegativeBackground: 'var(--color-budgetNumberNegativeBackground)',
   budgetNumberNeutral: 'var(--color-budgetNumberNeutral)',
   budgetNumberZero: 'var(--color-budgetNumberZero)',
   toBudgetPositive: 'var(--color-toBudgetPositive)',

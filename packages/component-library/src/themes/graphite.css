@@ -9,7 +9,7 @@
   --color-pageBackgroundLineBottom: #232429;
   --color-pageText: #e7e7e9;
   --color-pageTextLight: #8d9099;
-  --color-pageTextSubdued: #62656e;
+  --color-pageTextSubdued: var(--color-pageTextLight);
   --color-pageTextDark: #f4f4f5;
   --color-pageTextPositive: #e5ad4f;
   --color-pageTextLink: #8fb3dc;
@@ -42,7 +42,7 @@
 
   --color-numberPositive: #9fd08b;
   --color-numberNegative: #ec8b7d;
-  --color-numberNeutral: #62656e;
+  --color-numberNeutral: var(--color-pageTextLight);
   --color-budgetNumberNegative: var(--color-numberNegative);
   --color-budgetNumberNegativeBackground: #2c201f;
   --color-budgetNumberZero: var(--color-tableTextSubdued);
@@ -67,7 +67,7 @@
   --color-sidebarBudgetName: #e7e7e9;
   --color-sidebarHeaderText: #f4f4f5;
   --color-sidebarTextSubdued: #8d9099;
-  --color-sidebarTextMuted: #62656e;
+  --color-sidebarTextMuted: var(--color-sidebarTextSubdued);
   --color-sidebarTextPositive: var(--color-sidebarItemBackgroundPositive);
   --color-sidebarTextFailed: var(--color-sidebarItemBackgroundFailed);
   --color-sidebarBackgroundFailedSubtle: color-mix(
@@ -165,9 +165,7 @@
   --color-calendarBackground: #151619;
   --color-calendarItemText: #e7e7e9;
   --color-calendarItemBackground: #191a1e;
-  --color-calendarSelectedBackground: var(
-    --color-buttonNormalSelectedBackground
-  );
+  --color-calendarSelectedBackground: #776440;
   --color-datePickerRangeBackground: #3a2f1c;
 
   --color-buttonBareText: var(--color-pageText);
@@ -212,11 +210,11 @@
   --color-formInputBorderSelected: #e5ad4f;
   --color-formInputText: #e7e7e9;
   --color-formInputTextSelected: #16130b;
-  --color-formInputTextPlaceholder: #62656e;
+  --color-formInputTextPlaceholder: var(--color-pageTextLight);
   --color-formInputTextPlaceholderSelected: #8d9099;
   --color-formInputTextSelection: #3a2f1c;
   --color-formInputShadowSelected: #3a2f1c;
-  --color-formInputTextHighlight: #3a2f1c;
+  --color-formInputTextHighlight: var(--color-pageTextPositive);
   --color-checkboxText: #16130b;
   --color-checkboxBackgroundSelected: #e5ad4f;
   --color-checkboxBorderSelected: #e5ad4f;
@@ -234,7 +232,7 @@
   --color-pillBackgroundSelected: #3a2f1c;
   --color-pillTextSelected: #e7e7e9;
   --color-pillBorderSelected: #e5ad4f;
-  --color-pillTextSubdued: #62656e;
+  --color-pillTextSubdued: var(--color-pageTextLight);
 
   --color-reportsRed: #ec8b7d;
   --color-reportsBlue: #8fb3dc;

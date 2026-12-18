@@ -30,6 +30,42 @@ test.describe('Settings', () => {
     await expect(page).toMatchThemeScreenshots();
   });
 
+  test('remembers the light and dark themes used by System default', async () => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    const themeButton = (name: string) =>
+      page.getByRole('button', { name, exact: true });
+    await expect(themeButton('System default')).toBeVisible();
+
+    await themeButton('Light').click();
+    await themeButton('Paper').click();
+    await themeButton('Dark').click();
+    await themeButton('Graphite').click();
+
+    const pageBackground = () =>
+      page
+        .locator('html')
+        .evaluate(element =>
+          getComputedStyle(element)
+            .getPropertyValue('--color-pageBackground')
+            .trim(),
+        );
+
+    await expect.poll(pageBackground).toBe('#f3f0e8');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect.poll(pageBackground).toBe('#111214');
+    await expect(page.locator('[data-theme]')).toHaveAttribute(
+      'data-theme',
+      'auto',
+    );
+
+    await page.reload();
+    await expect(themeButton('Graphite')).toBeVisible();
+    await expect.poll(pageBackground).toBe('#111214');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(themeButton('Paper')).toBeVisible();
+    await expect.poll(pageBackground).toBe('#f3f0e8');
+  });
+
   test('downloads the export of the budget', async () => {
     const downloadPromise = page.waitForEvent('download');
 
