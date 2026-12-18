@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { ThemeCreatorPanel } from './ThemeCreatorPanel';
+
 vi.mock('#hooks/useGlobalPref', () => ({
   useGlobalPref: () => [undefined, vi.fn()],
 }));
-
-import { ThemeCreatorPanel } from './ThemeCreatorPanel';
 
 describe('ThemeCreatorPanel', () => {
   it('renders with the requested mode', () => {
