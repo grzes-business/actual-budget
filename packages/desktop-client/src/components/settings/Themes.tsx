@@ -151,7 +151,13 @@ export function ThemeSettings() {
         switchTheme(value as Theme);
       }
     },
-    [theme, setInstalledLightThemeJson, setInstalledDarkThemeJson, switchTheme],
+    [
+      theme,
+      activeSlot,
+      setInstalledLightThemeJson,
+      setInstalledDarkThemeJson,
+      switchTheme,
+    ],
   );
 
   const handleLightThemeChange = useCallback(
@@ -210,7 +216,7 @@ export function ThemeSettings() {
         ? { slot: 'light', catalogMode: 'light' }
         : { slot: activeSlot },
     );
-  }, [theme]);
+  }, [theme, activeSlot]);
 
   if (showInstaller) {
     return (
