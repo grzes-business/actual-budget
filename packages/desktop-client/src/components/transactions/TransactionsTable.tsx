@@ -44,7 +44,7 @@ import {
 import { Popover } from '@actual-app/components/popover';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
+import { layout, theme } from '@actual-app/components/theme';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
 import { send } from '@actual-app/core/platform/client/connection';
@@ -147,6 +147,7 @@ import {
   isFutureTransaction,
 } from '#util/schedule-actions';
 
+import { ClearedDot } from './ClearedDot';
 import {
   isTransactionTableColumnAvailableInChildRows,
   isTransactionTableColumnDisplayOnly,
@@ -224,6 +225,7 @@ export function useAmountColumnWidths(
 
 type TransactionHeaderProps = {
   hasSelected: boolean;
+  isAccountRegister?: boolean;
   columns: TransactionTableColumnId[];
   scrollWidth: number;
   showSelection: boolean;
@@ -236,6 +238,7 @@ type TransactionHeaderProps = {
 const TransactionHeader = memo(
   ({
     hasSelected,
+    isAccountRegister,
     columns,
     scrollWidth,
     onSort,
@@ -331,7 +334,7 @@ const TransactionHeader = memo(
         value: '✓',
         width: 38,
         alignItems: 'center',
-        tooltip: <ClearedColumnLegend />,
+        tooltip: <ClearedColumnLegend useDots={isAccountRegister} />,
         sortDirection: 'asc',
       },
     };
@@ -342,7 +345,9 @@ const TransactionHeader = memo(
           fontWeight: 300,
           zIndex: 200,
           color: theme.tableHeaderText,
-          backgroundColor: theme.tableHeaderBackground,
+          backgroundColor: isAccountRegister
+            ? theme.tableBackground
+            : theme.tableHeaderBackground,
           paddingRight: `${5 + (scrollWidth ?? 0)}px`,
           borderTopWidth: 1,
           borderBottomWidth: 1,
@@ -383,6 +388,7 @@ const TransactionHeader = memo(
             <HeaderCell
               key={columnId}
               id={columnId}
+              isAccountRegister={isAccountRegister}
               {...cellProps}
               icon={
                 sortDirection
@@ -410,7 +416,7 @@ const TransactionHeader = memo(
 
 TransactionHeader.displayName = 'TransactionHeader';
 
-function ClearedColumnLegend() {
+function ClearedColumnLegend({ useDots }: { useDots?: boolean }) {
   const legendItems = [
     {
       Icon: SvgCheckCircleHollow,
@@ -459,7 +465,13 @@ function ClearedColumnLegend() {
             marginTop: 6,
           }}
         >
-          <Icon style={{ width: 13, height: 13, color, flexShrink: 0 }} />
+          {useDots && index < 2 ? (
+            <View style={{ width: 13, alignItems: 'center', flexShrink: 0 }}>
+              <ClearedDot filled={index === 1} />
+            </View>
+          ) : (
+            <Icon style={{ width: 13, height: 13, color, flexShrink: 0 }} />
+          )}
           <Text>{label}</Text>
         </View>
       ))}
@@ -474,6 +486,7 @@ type StatusCellProps = {
   selected?: boolean;
   isChild?: boolean;
   isPreview?: boolean;
+  useDots?: boolean;
   onEdit: TransactionEditFunction;
   onUpdate: TransactionUpdateFunction;
 };
@@ -485,9 +498,11 @@ function StatusCell({
   status,
   isChild,
   isPreview,
+  useDots,
   onEdit,
   onUpdate,
 }: StatusCellProps) {
+  const { t } = useTranslation();
   const isClearedField =
     status === 'cleared' || status === 'reconciled' || status == null;
   const statusProps = getStatusProps(status);
@@ -523,6 +538,7 @@ function StatusCell({
       <CellButton
         style={{
           padding: 3,
+          ...(useDots && { width: 21, height: 21, justifyContent: 'center' }),
           backgroundColor: 'transparent',
           border: '1px solid transparent',
           borderRadius: 50,
@@ -543,20 +559,36 @@ function StatusCell({
         onEdit={() => onEdit(id, 'cleared')}
         onSelect={onSelect}
       >
-        {createElement(statusProps.Icon, {
-          style: {
-            width: 13,
-            height: 13,
-            color: statusColor,
-            marginTop: status === 'due' ? -1 : 0,
-          },
-        })}
+        {useDots && (status === 'cleared' || status == null) ? (
+          <span
+            role="img"
+            aria-label={status === 'cleared' ? t('Cleared') : t('Uncleared')}
+            style={{ display: 'flex' }}
+          >
+            <ClearedDot
+              filled={status === 'cleared'}
+              color={
+                selected ? theme.tableRowBackgroundHighlightText : undefined
+              }
+            />
+          </span>
+        ) : (
+          createElement(statusProps.Icon, {
+            style: {
+              width: 13,
+              height: 13,
+              color: statusColor,
+              marginTop: status === 'due' ? -1 : 0,
+            },
+          })
+        )}
       </CellButton>
     </Cell>
   );
 }
 
 type HeaderCellProps = {
+  isAccountRegister?: boolean;
   value: string;
   id: string;
   icon?: 'asc' | 'desc' | 'clickable';
@@ -565,6 +597,7 @@ type HeaderCellProps = {
 } & Pick<CSSProperties, 'width' | 'alignItems' | 'marginLeft' | 'marginRight'>;
 
 function HeaderCell({
+  isAccountRegister,
   value,
   id,
   width,
@@ -575,7 +608,7 @@ function HeaderCell({
   tooltip,
   onClick,
 }: HeaderCellProps) {
-  const style = {
+  const style: CSSProperties = {
     whiteSpace: 'nowrap' as CSSProperties['whiteSpace'],
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -583,6 +616,12 @@ function HeaderCell({
     fontWeight: 300,
     marginLeft,
     marginRight,
+    ...(isAccountRegister && {
+      textTransform:
+        layout.tableHeaderTransform as CSSProperties['textTransform'],
+      fontSize: layout.tableHeaderSize,
+      letterSpacing: layout.tableHeaderTracking,
+    }),
   };
 
   return (
@@ -977,6 +1016,7 @@ function PayeeIcons({
 
 type TransactionProps = {
   allTransactions?: TransactionEntity[];
+  isAccountRegister?: boolean;
   transaction: TransactionEntity;
   subtransactions: TransactionEntity[] | null;
   transferAccountsByTransaction: {
@@ -1046,6 +1086,7 @@ type TransactionProps = {
 
 const Transaction = memo(function Transaction({
   allTransactions,
+  isAccountRegister,
   transaction: originalTransaction,
   subtransactions,
   transferAccountsByTransaction,
@@ -1933,12 +1974,18 @@ const Transaction = memo(function Transaction({
             onExpose={name => !isPreview && onEdit(id, name)}
             valueStyle={
               !categoryId
-                ? {
-                    // uncategorized transaction
-                    fontStyle: 'italic',
-                    fontWeight: 300,
-                    color: theme.formInputTextHighlight,
-                  }
+                ? isAccountRegister
+                  ? {
+                      color: selected
+                        ? theme.tableRowBackgroundHighlightText
+                        : theme.buttonPrimaryBackground,
+                    }
+                  : {
+                      // uncategorized transaction
+                      fontStyle: 'italic',
+                      fontWeight: 300,
+                      color: theme.formInputTextHighlight,
+                    }
                 : valueStyle
             }
             onUpdate={async value => {
@@ -2030,7 +2077,11 @@ const Transaction = memo(function Transaction({
               // reformat value so since we might have kept decimals
               value ? amountToCurrency(currencyToAmount(value) || 0) : ''
             }
-            valueStyle={valueStyle}
+            valueStyle={
+              isAccountRegister && !isPreview && !selected
+                ? { ...valueStyle, color: theme.numberPositive }
+                : valueStyle
+            }
             textAlign="right"
             title={credit}
             onExpose={name => !isPreview && onEdit(id, name)}
@@ -2086,6 +2137,7 @@ const Transaction = memo(function Transaction({
             focused={focusedField === 'cleared'}
             selected={selected}
             isPreview={isPreview}
+            useDots={isAccountRegister}
             status={
               isPreview
                 ? (previewStatus as StatusTypes)
@@ -2118,6 +2170,11 @@ const Transaction = memo(function Transaction({
         ref={rowRef}
         {...dragProps}
         style={{
+          ...(isAccountRegister && {
+            borderBottomWidth: 1,
+            borderBottomColor: theme.tableBorder,
+            '& > *': { borderTopWidth: 0, borderBottomWidth: 0 },
+          }),
           backgroundColor: selected
             ? theme.tableRowBackgroundHighlight
             : backgroundFocus
@@ -2599,6 +2656,7 @@ function NewTransaction({
 }
 
 type TransactionTableInnerProps = {
+  isAccountRegister?: boolean;
   tableRef: Ref<TableHandleRef<TransactionEntity>>;
   listContainerRef: RefObject<HTMLDivElement>;
   tableNavigator: TableNavigator<TransactionEntity>;
@@ -2836,6 +2894,7 @@ function TransactionTableInner({
 
     return (
       <Transaction
+        isAccountRegister={props.isAccountRegister}
         allTransactions={props.transactions}
         editing={editing}
         transaction={trans}
@@ -2917,6 +2976,7 @@ function TransactionTableInner({
     >
       <View>
         <TransactionHeader
+          isAccountRegister={props.isAccountRegister}
           hasSelected={props.selectedItems.size > 0}
           columns={props.columns}
           scrollWidth={scrollWidth}
@@ -3015,6 +3075,7 @@ type TableState = {
 };
 
 export type TransactionTableProps = {
+  isAccountRegister?: boolean;
   transactions: readonly TransactionEntity[];
   loadMoreTransactions: () => void;
   accounts: AccountEntity[];

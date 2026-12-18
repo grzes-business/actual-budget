@@ -119,6 +119,81 @@ test.describe('Accounts', () => {
     await expect(transaction.balance).toHaveText('25.00');
   });
 
+  test('applies and clears register quick filters and updates their counts', async () => {
+    accountPage = await navigation.createAccount({
+      name: 'Quick filters',
+      offBudget: false,
+      balance: 100,
+    });
+    await accountPage.createSingleTransaction({
+      payee: '',
+      notes: 'Needs a category and review',
+      debit: '10.00',
+    });
+
+    const quickFilters = page.getByRole('group', {
+      name: 'Quick filters',
+      exact: true,
+    });
+    const all = quickFilters.getByRole('button', { name: 'All', exact: true });
+    const uncategorized = quickFilters.getByRole('button', {
+      name: /Uncategorized/,
+    });
+    const uncleared = quickFilters.getByRole('button', { name: /Uncleared/ });
+    const rows = accountPage.transactionTableRow;
+    const pending = rows.filter({ hasText: 'Needs a category and review' });
+
+    await expect(uncategorized).toHaveText(/Uncategorized\s*1/);
+    await expect(uncleared).toHaveText(/Uncleared\s*1/);
+    await uncategorized.click();
+    await expect(uncategorized).toHaveAttribute('aria-pressed', 'true');
+    await expect(rows).toHaveCount(1);
+    await expect(pending).toBeVisible();
+
+    await all.click();
+    await expect(rows).toHaveCount(2);
+    await uncleared.click();
+    await expect(uncleared).toHaveAttribute('aria-pressed', 'true');
+    await expect(rows).toHaveCount(1);
+    await pending.getByRole('img', { name: 'Uncleared' }).click();
+    await expect(uncleared).toHaveText(/Uncleared\s*0/);
+
+    await uncleared.click();
+    await expect(all).toHaveAttribute('aria-pressed', 'true');
+    await expect(rows).toHaveCount(2);
+    await expect(pending.getByRole('img', { name: 'Cleared' })).toBeVisible();
+
+    await uncleared.click();
+    await expect(rows).toHaveCount(0);
+
+    await quickFilters
+      .getByRole('button', { name: 'Filter', exact: true })
+      .click();
+    await expect(accountPage.filterSelectTooltip).toBeVisible();
+  });
+
+  test('uncleared quick filter count includes uncategorized splits', async () => {
+    accountPage = await navigation.createAccount({
+      name: 'Split filters',
+      offBudget: false,
+      balance: 0,
+    });
+    await accountPage.waitFor();
+    await accountPage.createSplitTransaction([
+      { debit: '30.00', notes: 'split parent' },
+      { debit: '10.00' },
+      { debit: '20.00' },
+    ]);
+
+    await page.evaluate(() => window.__navigate?.('/categories/uncategorized'));
+    const uncleared = page
+      .getByRole('group', { name: 'Quick filters', exact: true })
+      .getByRole('button', { name: /Uncleared/ });
+    await expect(uncleared).toHaveText(/Uncleared\s*[1-9]/);
+    await uncleared.click();
+    await expect(accountPage.transactionTableRow.first()).toBeVisible();
+  });
+
   test('bulk editing the date shows a properly formatted date picker', async () => {
     async function measure(locator: Locator) {
       const box = await locator.boundingBox();

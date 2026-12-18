@@ -226,8 +226,6 @@ type AccountInternalProps = {
   showReconciled: boolean;
   setShowReconciled: (newValue: boolean) => void;
   showGroup: boolean;
-  showExtraBalances?: boolean;
-  setShowExtraBalances: (newValue: boolean) => void;
   transactionColumns: TransactionTableColumn[];
   columnOrder: TransactionTableColumnId[];
   saveColumns: (columns: TransactionTableColumn[], applyToAll: boolean) => void;
@@ -803,10 +801,6 @@ class AccountInternal extends PureComponent<
       this.props.onUpdateAccount({ ...account, name });
       this.setState({ nameError: '' });
     }
-  };
-
-  onToggleExtraBalances = () => {
-    this.props.setShowExtraBalances(!this.props.showExtraBalances);
   };
 
   onMenuSelect = async (
@@ -1779,7 +1773,6 @@ class AccountInternal extends PureComponent<
       dateFormat,
       hideFraction,
       accountsSyncing,
-      showExtraBalances,
       accountId,
       categoryId,
     } = this.props;
@@ -1866,7 +1859,6 @@ class AccountInternal extends PureComponent<
                 accountsSyncing={accountsSyncing}
                 accounts={accounts}
                 transactions={transactions}
-                showExtraBalances={showExtraBalances ?? false}
                 showReconciled={showReconciled ?? false}
                 showEmptyMessage={showEmptyMessage ?? false}
                 balanceQuery={balanceQuery}
@@ -1882,7 +1874,6 @@ class AccountInternal extends PureComponent<
                 onShowTransactions={this.onShowTransactions}
                 onMenuSelect={this.onMenuSelect}
                 onAddTransaction={this.onAddTransaction}
-                onToggleExtraBalances={this.onToggleExtraBalances}
                 onSaveName={this.onSaveName}
                 saveNameError={this.state.nameError}
                 onReconcile={this.onReconcile}
@@ -1912,8 +1903,9 @@ class AccountInternal extends PureComponent<
                 onMergeTransactions={this.onMergeTransactions}
               />
 
-              <View style={{ flex: 1 }}>
+              <View style={{ ...styles.pageContent, flex: 1 }}>
                 <TransactionList
+                  isAccountRegister
                   headerContent={undefined}
                   // @ts-expect-error - fix me
                   tableRef={this.table}
@@ -2061,9 +2053,6 @@ export function Account() {
   const [hideReconciled, setHideReconciled] = useSyncedPref(
     `hide-reconciled-${params.id}`,
   );
-  const [showExtraBalances, setShowExtraBalances] = useSyncedPref(
-    `show-extra-balances-${params.id || 'all-accounts'}`,
-  );
   const {
     transactionColumns,
     columnOrder,
@@ -2122,10 +2111,6 @@ export function Account() {
             showReconciled={String(hideReconciled) !== 'true'}
             setShowReconciled={val => setHideReconciled(String(!val))}
             showGroup={showGroup}
-            showExtraBalances={String(showExtraBalances) === 'true'}
-            setShowExtraBalances={extraBalances =>
-              setShowExtraBalances(String(extraBalances))
-            }
             transactionColumns={transactionColumns}
             columnOrder={columnOrder}
             saveColumns={saveColumns}

@@ -93,6 +93,7 @@ type TransactionListProps = Pick<
   | 'dateFormat'
   | 'hideFraction'
   | 'isAdding'
+  | 'isAccountRegister'
   | 'isMatched'
   | 'isNew'
   | 'loadMoreTransactions'
@@ -152,6 +153,7 @@ export function TransactionList({
   showAccount,
   columnOrder,
   isAdding,
+  isAccountRegister,
   isNew,
   isMatched,
   isFiltered,
@@ -493,6 +495,7 @@ export function TransactionList({
   return (
     <ErrorBoundary FallbackComponent={FeatureErrorFallback}>
       <TransactionTable
+        isAccountRegister={isAccountRegister}
         ref={tableRef}
         transactions={allTransactions}
         loadMoreTransactions={loadMoreTransactions}
