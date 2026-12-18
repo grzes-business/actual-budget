@@ -50,7 +50,7 @@ export const darkThemeOptions = Object.entries({
 }).map(([key, { name }]) => [key, name] as [DarkTheme, string]);
 
 function pickDarkJson(darkJson?: string, lightJson?: string) {
-  return parseInstalledTheme(darkJson) ? darkJson : lightJson;
+  return darkJson === undefined ? lightJson : darkJson;
 }
 
 export function useTheme() {

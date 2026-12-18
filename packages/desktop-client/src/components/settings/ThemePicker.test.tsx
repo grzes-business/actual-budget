@@ -54,7 +54,7 @@ describe('ThemePicker', () => {
     darkJson = custom;
     const user = userEvent.setup();
     render(<ThemePicker onInstall={vi.fn()} />);
-    await user.click(screen.getByRole('button', { name: 'Graphite (dark)' }));
+    await user.click(screen.getByRole('button', { name: 'Graphite (Dark)' }));
     expect(setDark).toHaveBeenCalledWith('graphite');
     expect(setDarkJson).toHaveBeenCalledWith('null');
     expect(setLightJson).not.toHaveBeenCalled();
@@ -66,29 +66,29 @@ describe('ThemePicker', () => {
     render(<ThemePicker onInstall={vi.fn()} />);
     await user.click(screen.getByRole('button', { name: 'Yours 1' }));
     expect(
-      screen.queryByRole('button', { name: 'Graphite (dark)' }),
+      screen.queryByRole('button', { name: 'Graphite (Dark)' }),
     ).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Test theme (dark)' }));
+    await user.click(screen.getByRole('button', { name: 'Test theme (Dark)' }));
     expect(setDarkJson).toHaveBeenCalledWith(custom);
     expect(setDark).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Light 2' }));
-    expect(screen.getByRole('button', { name: 'Paper (light)' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Dark (dark)' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Paper (Light)' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Dark (Dark)' })).toBeNull();
   });
 
   it('navigates cards with arrow keys', async () => {
     const user = userEvent.setup();
     render(<ThemePicker onInstall={vi.fn()} />);
-    const light = screen.getByRole('button', { name: 'Light (light)' });
+    const light = screen.getByRole('button', { name: 'Light (Light)' });
     light.focus();
     await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('button', { name: 'Dark (dark)' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Dark (Dark)' })).toHaveFocus();
   });
 
   it('debounces previews and removes them on leave and unmount', () => {
     vi.useFakeTimers();
     const { unmount } = render(<ThemePicker onInstall={vi.fn()} />);
-    const card = screen.getByRole('button', { name: 'Graphite (dark)' });
+    const card = screen.getByRole('button', { name: 'Graphite (Dark)' });
     fireEvent.mouseEnter(card);
     expect(document.querySelector('[data-theme-preview]')).toBeNull();
     act(() => {
