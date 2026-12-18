@@ -1,5 +1,6 @@
 // oxlint-disable eslint/no-script-url
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -1994,11 +1995,10 @@ describe('validateThemeCss - layout tokens', () => {
     'should define every layout token in the %s base theme with valid values',
     theme => {
       const themeCss = readFileSync(
-        fileURLToPath(
-          new URL(
-            `../../../component-library/src/themes/${theme}.css`,
-            import.meta.url,
-          ),
+        resolve(
+          dirname(fileURLToPath(import.meta.url)),
+          '../../../component-library/src/themes',
+          `${theme}.css`,
         ),
         'utf8',
       );
@@ -2015,4 +2015,50 @@ describe('validateThemeCss - layout tokens', () => {
       ).not.toThrow();
     },
   );
+});
+
+describe('built-in theme text contrast', () => {
+  it.each([
+    ['graphite', ['151619', '191a1e', '111214']],
+    ['paper', ['fbfaf6', 'f0ece2', 'ebe7dc']],
+  ])('%s keeps subdued and zero text readable', (theme, backgrounds) => {
+    const css = readFileSync(
+      resolve(
+        dirname(fileURLToPath(import.meta.url)),
+        '../../../component-library/src/themes',
+        `${theme}.css`,
+      ),
+      'utf8',
+    );
+    const subdued = css.match(/--color-tableTextSubdued:\s*#([0-9a-f]{6});/i);
+    if (!subdued) throw new Error('Missing subdued text color');
+    expect(css).toMatch(
+      /--color-budgetNumberZero:\s*var\(--color-tableTextSubdued\)/,
+    );
+
+    function components(hex: string) {
+      return [0, 2, 4].map(index =>
+        Number.parseInt(hex.slice(index, index + 2), 16),
+      );
+    }
+    function luminance(rgb: number[]) {
+      return rgb.reduce((total, channel, index) => {
+        const value = channel / 255;
+        const linear =
+          value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        return total + linear * [0.2126, 0.7152, 0.0722][index];
+      }, 0);
+    }
+    const foreground = components(subdued[1]);
+    for (const background of backgrounds) {
+      const bg = components(background);
+      const blended = foreground.map(
+        (value, index) => value * 0.8 + bg[index] * 0.2,
+      );
+      const values = [luminance(blended), luminance(bg)].sort((a, b) => a - b);
+      expect((values[1] + 0.05) / (values[0] + 0.05)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
+  });
 });
