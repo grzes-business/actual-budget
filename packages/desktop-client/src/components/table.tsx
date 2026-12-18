@@ -32,7 +32,7 @@ import { Popover } from '@actual-app/components/popover';
 import { styles } from '@actual-app/components/styles';
 import type { CSSProperties } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
+import { layout, theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 
 import { useFormat } from '#hooks/useFormat';
@@ -92,6 +92,7 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(function Field(
         borderBottomWidth: 1,
         borderColor: theme.tableBorder,
         ...styles.smallText,
+        fontSize: `var(--table-cell-font-size, ${styles.smallText.fontSize}px)`,
         ...style,
       }}
       data-testid={name}
@@ -222,6 +223,7 @@ export function Cell({
               padding: '0 5px',
               alignItems: 'center',
               ...styles.smallText,
+              fontSize: `var(--table-cell-font-size, ${styles.smallText.fontSize}px)`,
               ...valueStyle,
             }}
             // Can't use click because we only want to expose the cell if
@@ -808,6 +810,10 @@ export function TableHeader({
           backgroundColor: theme.tableHeaderBackground,
           zIndex: 200,
           fontWeight: 500,
+          '--table-cell-font-size': layout.tableHeaderSize,
+          fontSize: layout.tableHeaderSize,
+          textTransform: layout.tableHeaderTransform,
+          letterSpacing: layout.tableHeaderTracking,
           ...rowProps.style,
         }}
       >

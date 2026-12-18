@@ -9,11 +9,11 @@
   --color-pageBackgroundLineBottom: #e0dacb;
   --color-pageText: #24231f;
   --color-pageTextLight: #66625a;
-  --color-pageTextSubdued: #9c9686;
+  --color-pageTextSubdued: var(--color-pageTextLight);
   --color-pageTextDark: #141310;
   --color-pageTextPositive: #2f55c4;
   --color-pageTextLink: #2f55c4;
-  --color-pageTextLinkLight: #5d7bd3;
+  --color-pageTextLinkLight: var(--color-pageTextLink);
 
   --color-cardBackground: #fbfaf6;
   --color-cardBorder: #e0dacb;
@@ -42,7 +42,7 @@
 
   --color-numberPositive: #23704a;
   --color-numberNegative: #b0362b;
-  --color-numberNeutral: #9c9686;
+  --color-numberNeutral: var(--color-pageTextLight);
   --color-budgetNumberNegative: var(--color-numberNegative);
   --color-budgetNumberNegativeBackground: #f1dcd6;
   --color-budgetNumberZero: var(--color-tableTextSubdued);
@@ -67,7 +67,7 @@
   --color-sidebarBudgetName: #24231f;
   --color-sidebarHeaderText: #141310;
   --color-sidebarTextSubdued: #66625a;
-  --color-sidebarTextMuted: #9c9686;
+  --color-sidebarTextMuted: var(--color-sidebarTextSubdued);
   --color-sidebarTextPositive: var(--color-sidebarItemBackgroundPositive);
   --color-sidebarTextFailed: var(--color-sidebarItemBackgroundFailed);
   --color-sidebarBackgroundFailedSubtle: color-mix(
@@ -165,9 +165,7 @@
   --color-calendarBackground: #fbfaf6;
   --color-calendarItemText: #24231f;
   --color-calendarItemBackground: #f0ece2;
-  --color-calendarSelectedBackground: var(
-    --color-buttonNormalSelectedBackground
-  );
+  --color-calendarSelectedBackground: #7889bb;
   --color-datePickerRangeBackground: #dfe5f5;
 
   --color-buttonBareText: var(--color-pageText);
@@ -187,7 +185,7 @@
   --color-noticeTextMenu: #23704a;
   --color-noticeTextMenuHover: #17502f;
   --color-noticeBorder: #23704a;
-  --color-warningBackground: #f3e6cf;
+  --color-warningBackground: #f8edda;
   --color-warningText: #9a5b12;
   --color-warningTextLight: #9a5b12;
   --color-warningTextDark: #6f410b;
@@ -212,11 +210,11 @@
   --color-formInputBorderSelected: #2f55c4;
   --color-formInputText: #24231f;
   --color-formInputTextSelected: #ffffff;
-  --color-formInputTextPlaceholder: #9c9686;
+  --color-formInputTextPlaceholder: var(--color-pageTextLight);
   --color-formInputTextPlaceholderSelected: #66625a;
   --color-formInputTextSelection: #dfe5f5;
   --color-formInputShadowSelected: #dfe5f5;
-  --color-formInputTextHighlight: #dfe5f5;
+  --color-formInputTextHighlight: var(--color-pageTextPositive);
   --color-checkboxText: #ffffff;
   --color-checkboxBackgroundSelected: #2f55c4;
   --color-checkboxBorderSelected: #2f55c4;
@@ -234,7 +232,7 @@
   --color-pillBackgroundSelected: #dfe5f5;
   --color-pillTextSelected: #24231f;
   --color-pillBorderSelected: #2f55c4;
-  --color-pillTextSubdued: #9c9686;
+  --color-pillTextSubdued: var(--color-pageTextLight);
 
   --color-reportsRed: #b0362b;
   --color-reportsBlue: #c78a2a;

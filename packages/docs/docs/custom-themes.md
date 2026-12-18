@@ -26,7 +26,7 @@ You can also customize your colors by pasting CSS directly:
 
 The CSS will be validated before it is applied. If there are any errors, they will be displayed below the text area.
 
-These overrides apply on top of every theme, including **Light**, **Dark**, **Midnight**, and both modes of **System default**. Switching themes does not clear your overrides.
+These overrides apply on top of every theme, including **Light**, **Dark**, **Midnight**, **Graphite**, **Paper**, and both modes of **System default**. Switching themes does not clear your overrides.
 
 The **Custom CSS is active** button below the theme selectors opens the editor with your saved CSS. To remove the overrides, clear the text area and click **Apply**.
 
@@ -68,11 +68,7 @@ Example using variables:
 
 ### Available CSS Variables
 
-Custom themes can override any of the CSS variables defined in Actual's base themes. These variables correspond to the theme color keys found in the theme files:
-
-- `packages/desktop-client/src/style/themes/light.ts`
-- `packages/desktop-client/src/style/themes/dark.ts`
-- `packages/desktop-client/src/style/themes/midnight.ts`
+Custom themes can override the color variables defined in Actual's base theme files in `packages/component-library/src/themes/`: `light.css`, `dark.css`, `midnight.css`, `graphite.css`, and `paper.css`.
 
 Common variables include:
 
@@ -119,6 +115,29 @@ These color palette impact custom report series colors in all variations - bar, 
 - `--color-chartQual9`
 
 And many more! To see all available variables, check the theme files in the source code or look at an existing theme.
+
+### Layout Tokens
+
+Layout tokens are CSS variables that let you change the shape of controls and cards, and the appearance of table headers. Set them in the same `:root` block as your colors. If you leave a token out, Actual uses the value from the base theme.
+
+| Token                      | Controls                                                 | Example                              |
+| -------------------------- | -------------------------------------------------------- | ------------------------------------ |
+| `--radius`                 | Corner radius of cards and dialogs                       | `4px`                                |
+| `--radius-sm`              | Corner radius of controls, menus, popovers, and tooltips | `2px`                                |
+| `--shadow-card`            | Shadow around cards                                      | `none`                               |
+| `--border-card`            | Outline around cards                                     | `1px solid var(--color-tableBorder)` |
+| `--table-header-transform` | Capitalization of table headings                         | `uppercase`                          |
+| `--table-header-size`      | Font size of table headings                              | `10.5px`                             |
+| `--table-header-tracking`  | Space between letters in table headings                  | `0.07em`                             |
+
+For example, to replace a card's drop shadow with a thin outline, add:
+
+```css
+:root {
+  --shadow-card: none;
+  --border-card: 1px solid var(--color-tableBorder);
+}
+```
 
 ### Validation Rules
 

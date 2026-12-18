@@ -1953,7 +1953,7 @@ describe('validateThemeCss - layout tokens', () => {
       --shadow-card: 0 1px 2px #9594a8;
       --border-card: 1px solid transparent;
       --table-header-transform: none;
-      --table-header-size: 1em;
+      --table-header-size: 13px;
       --table-header-tracking: 0;
     }`;
 
@@ -1976,8 +1976,12 @@ describe('validateThemeCss - layout tokens', () => {
     { value: '0 1px 2px expression(alert(1))' },
     { value: '1px solid (red)' },
   ])('should reject --shadow-card or --border-card: $value', ({ value }) => {
-    expect(() => validateThemeCss(`:root { --shadow-card: ${value}; }`)).toThrow();
-    expect(() => validateThemeCss(`:root { --border-card: ${value}; }`)).toThrow();
+    expect(() =>
+      validateThemeCss(`:root { --shadow-card: ${value}; }`),
+    ).toThrow();
+    expect(() =>
+      validateThemeCss(`:root { --border-card: ${value}; }`),
+    ).toThrow();
   });
 
   it('should keep rejecting shorthand values outside layout tokens', () => {
