@@ -17,7 +17,10 @@ import {
 } from 'recharts';
 
 import { PrivacyFilter } from '#components/PrivacyFilter';
-import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  chartStyle,
+  useRechartsAnimation,
+} from '#components/reports/chart-theme';
 import { Container } from '#components/reports/Container';
 import { numberFormatterTooltip } from '#components/reports/numberFormatter';
 import { useFormat } from '#hooks/useFormat';
@@ -46,11 +49,7 @@ const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
         className={css({
           zIndex: 1000,
           pointerEvents: 'none',
-          borderRadius: 2,
-          boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-          backgroundColor: theme.menuBackground,
-          color: theme.menuItemText,
-          padding: 10,
+          ...chartStyle.tooltip,
         })}
       >
         <div>
@@ -115,24 +114,32 @@ export function BarLineGraph({
             >
               {showTooltip && (
                 <Tooltip
+                  cursor={chartStyle.cursor}
                   content={<CustomTooltip />}
                   formatter={numberFormatterTooltip}
                   isAnimationActive={false}
                 />
               )}
-              {!compact && <CartesianGrid strokeDasharray="3 3" />}
-              {!compact && <XAxis dataKey="x" />}
-              {!compact && <YAxis dataKey="y" tickFormatter={tickFormatter} />}
+              {!compact && <CartesianGrid {...chartStyle.grid} />}
+              {!compact && <XAxis {...chartStyle.axes} dataKey="x" />}
+              {!compact && (
+                <YAxis
+                  {...chartStyle.axes}
+                  dataKey="y"
+                  tickFormatter={tickFormatter}
+                />
+              )}
               <Bar
                 type="monotone"
                 dataKey="y"
-                fill="#8884d8"
+                fill={theme.chartQual1}
                 {...animationProps}
               />
               <Line
+                activeDot={chartStyle.activeDot}
                 type="monotone"
                 dataKey="y"
-                stroke="#8884d8"
+                stroke={theme.chartQual1}
                 {...animationProps}
               />
             </ComposedChart>

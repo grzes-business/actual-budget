@@ -15,7 +15,11 @@ import {
 } from 'recharts';
 
 import { FinancialText } from '#components/FinancialText';
-import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  chartStyle,
+  useRechartsAnimation,
+} from '#components/reports/chart-theme';
+import { ChartTooltipLabel } from '#components/reports/ChartTooltipLabel';
 import { Container } from '#components/reports/Container';
 import { useFormat } from '#hooks/useFormat';
 import { usePrivacyMode } from '#hooks/usePrivacyMode';
@@ -46,11 +50,7 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
         className={css({
           zIndex: 1000,
           pointerEvents: 'none',
-          borderRadius: 2,
-          boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-          backgroundColor: theme.menuBackground,
-          color: theme.menuItemText,
-          padding: 10,
+          ...chartStyle.tooltip,
         })}
       >
         <div>
@@ -70,7 +70,9 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
               })}
             >
               <div>
-                <Trans>Monthly investment income:</Trans>
+                <ChartTooltipLabel color={theme.reportsNumberPositive}>
+                  <Trans>Monthly investment income:</Trans>
+                </ChartTooltipLabel>
               </div>
               <div>
                 <FinancialText>
@@ -85,7 +87,9 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
               })}
             >
               <div>
-                <Trans>Monthly expenses:</Trans>
+                <ChartTooltipLabel color={theme.reportsNumberNegative}>
+                  <Trans>Monthly expenses:</Trans>
+                </ChartTooltipLabel>
               </div>
               <div>
                 <FinancialText>
@@ -101,7 +105,9 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
                 })}
               >
                 <div>
-                  <Trans>Target income:</Trans>
+                  <ChartTooltipLabel color={theme.reportsNumberNegative}>
+                    <Trans>Target income:</Trans>
+                  </ChartTooltipLabel>
                 </div>
                 <div>
                   <FinancialText>
@@ -188,21 +194,19 @@ export function CrossoverGraph({
             bottom: compact ? 0 : 10,
           }}
         >
-          {!compact && <CartesianGrid strokeDasharray="3 3" />}
-          <XAxis
-            dataKey="x"
-            hide={compact}
-            tick={{ fill: theme.pageText }}
-            tickLine={{ stroke: theme.pageText }}
-          />
+          {!compact && <CartesianGrid {...chartStyle.grid} />}
+          <XAxis {...chartStyle.axes} dataKey="x" hide={compact} />
           <YAxis
+            {...chartStyle.axes}
             hide={compact}
             tickFormatter={tickFormatter}
-            tick={{ fill: theme.pageText }}
-            tickLine={{ stroke: theme.pageText }}
           />
           {showTooltip && (
-            <Tooltip content={<CustomTooltip />} isAnimationActive={false} />
+            <Tooltip
+              cursor={chartStyle.cursor}
+              content={<CustomTooltip />}
+              isAnimationActive={false}
+            />
           )}
           {graphData.crossoverXLabel && (
             <ReferenceLine
@@ -212,6 +216,7 @@ export function CrossoverGraph({
             />
           )}
           <Line
+            activeDot={chartStyle.activeDot}
             type="monotone"
             dataKey="investmentIncome"
             dot={false}
@@ -220,6 +225,7 @@ export function CrossoverGraph({
             {...animationProps}
           />
           <Line
+            activeDot={chartStyle.activeDot}
             type="monotone"
             dataKey="expenses"
             dot={false}
@@ -228,6 +234,7 @@ export function CrossoverGraph({
             {...animationProps}
           />
           <Line
+            activeDot={chartStyle.activeDot}
             type="monotone"
             dataKey="adjustedExpenses"
             dot={false}

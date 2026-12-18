@@ -4,6 +4,8 @@ import type { CSSProperties } from 'react';
 import { Text } from '@actual-app/components/text';
 import { View } from '@actual-app/components/view';
 
+import { chartStyle } from './chart-theme';
+
 export function LegendItem({
   color,
   label,
@@ -25,7 +27,7 @@ export function LegendItem({
       <View
         style={{
           marginRight: 5,
-          borderRadius: 1000,
+          borderRadius: '50%',
           width: 14,
           height: 14,
           backgroundColor: color,
@@ -33,6 +35,7 @@ export function LegendItem({
       />
       <Text
         style={{
+          color: chartStyle.legendText,
           whiteSpace: 'nowrap',
           textOverflow: 'ellipsis',
           flexShrink: 0,

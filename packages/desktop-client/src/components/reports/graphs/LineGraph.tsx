@@ -4,7 +4,6 @@ import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AlignedText } from '@actual-app/components/aligned-text';
-import { theme } from '@actual-app/components/theme';
 import type {
   balanceTypeOpType,
   DataEntity,
@@ -23,7 +22,11 @@ import {
 } from 'recharts';
 
 import { FinancialText } from '#components/FinancialText';
-import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  chartStyle,
+  useRechartsAnimation,
+} from '#components/reports/chart-theme';
+import { ChartTooltipLabel } from '#components/reports/ChartTooltipLabel';
 import { Container } from '#components/reports/Container';
 import { getCustomTick } from '#components/reports/getCustomTick';
 import { numberFormatterTooltip } from '#components/reports/numberFormatter';
@@ -92,11 +95,7 @@ const CustomTooltip = ({
         className={css({
           zIndex: 1000,
           pointerEvents: 'none',
-          borderRadius: 2,
-          boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-          backgroundColor: theme.menuBackground,
-          color: theme.menuItemText,
-          padding: 10,
+          ...chartStyle.tooltip,
         })}
       >
         <div>
@@ -110,14 +109,17 @@ const CustomTooltip = ({
                 (compact ? index < 4 : true) && (
                   <AlignedText
                     key={index}
-                    left={displayName}
+                    left={
+                      <ChartTooltipLabel color={p.color}>
+                        {displayName}
+                      </ChartTooltipLabel>
+                    }
                     right={
                       <FinancialText>
                         {format(p.value, 'financial')}
                       </FinancialText>
                     }
                     style={{
-                      color: p.color,
                       textDecoration:
                         tooltip === p.dataKey ? 'underline' : 'inherit',
                     }}
@@ -231,6 +233,7 @@ export function LineGraph({
             >
               {showTooltip && (
                 <Tooltip
+                  cursor={chartStyle.cursor}
                   content={
                     <CustomTooltip
                       compact={compact}
@@ -243,24 +246,17 @@ export function LineGraph({
                   isAnimationActive={false}
                 />
               )}
-              {!compact && <CartesianGrid strokeDasharray="3 3" />}
-              {!compact && (
-                <XAxis
-                  dataKey="date"
-                  tick={{ fill: theme.pageText }}
-                  tickLine={{ stroke: theme.pageText }}
-                />
-              )}
+              {!compact && <CartesianGrid {...chartStyle.grid} />}
+              {!compact && <XAxis {...chartStyle.axes} dataKey="date" />}
               {!compact && (
                 <YAxis
+                  {...chartStyle.axes}
                   tickFormatter={value =>
                     getCustomTick(
                       format(value, 'financial-no-decimals'),
                       privacyMode,
                     )
                   }
-                  tick={{ fill: theme.pageText }}
-                  tickLine={{ stroke: theme.pageText }}
                   tickSize={0}
                 />
               )}
@@ -284,6 +280,7 @@ export function LineGraph({
                     stroke={entry.color}
                     {...animationProps}
                     activeDot={{
+                      ...chartStyle.activeDot,
                       r: entry.dataKey === tooltip && !compact ? 8 : 3,
                       onMouseEnter: () => {
                         setTooltip(entry.dataKey);

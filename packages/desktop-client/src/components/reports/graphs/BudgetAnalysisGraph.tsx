@@ -18,6 +18,7 @@ import {
 } from 'recharts';
 
 import { FinancialText } from '#components/FinancialText';
+import { chartStyle } from '#components/reports/chart-theme';
 import { Container } from '#components/reports/Container';
 import { useFormat } from '#hooks/useFormat';
 import type { FormatType } from '#hooks/useFormat';
@@ -90,11 +91,7 @@ function CustomTooltip({
     <div
       className={css({
         pointerEvents: 'none',
-        borderRadius: 2,
-        boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-        backgroundColor: theme.menuBackground,
-        color: theme.menuItemText,
-        padding: 10,
+        ...chartStyle.tooltip,
       })}
     >
       <div>
@@ -256,15 +253,15 @@ export function BudgetAnalysisGraph({
 
         const sharedAxes = (
           <>
-            <CartesianGrid strokeDasharray="3 3" stroke={theme.pillBorder} />
+            <CartesianGrid {...chartStyle.grid} />
             <XAxis
+              {...chartStyle.axes}
               dataKey="date"
-              tick={{ fill: theme.reportsLabel }}
               tickFormatter={formatDate}
               minTickGap={50}
             />
             <YAxis
-              tick={{ fill: theme.reportsLabel }}
+              {...chartStyle.axes}
               tickCount={8}
               tickFormatter={value =>
                 privacyMode && !yAxisIsHovered
@@ -313,6 +310,7 @@ export function BudgetAnalysisGraph({
             />
             {showBalance && (
               <Line
+                activeDot={chartStyle.activeDot}
                 type="monotone"
                 dataKey="balance"
                 stroke={theme.reportsGray}
@@ -328,6 +326,7 @@ export function BudgetAnalysisGraph({
             {sharedAxes}
             {!balanceOnly && (
               <Line
+                activeDot={chartStyle.activeDot}
                 type="monotone"
                 dataKey="budgeted"
                 stroke={theme.reportsNumberPositive}
@@ -339,6 +338,7 @@ export function BudgetAnalysisGraph({
             )}
             {!balanceOnly && (
               <Line
+                activeDot={chartStyle.activeDot}
                 type="monotone"
                 dataKey="spent"
                 stroke={theme.reportsNumberNegative}
@@ -350,6 +350,7 @@ export function BudgetAnalysisGraph({
             )}
             {!balanceOnly && (
               <Line
+                activeDot={chartStyle.activeDot}
                 type="monotone"
                 dataKey="overspendingAdjustment"
                 stroke={theme.templateNumberUnderFunded}
@@ -361,6 +362,7 @@ export function BudgetAnalysisGraph({
             )}
             {(showBalance || balanceOnly) && (
               <Line
+                activeDot={chartStyle.activeDot}
                 type="monotone"
                 dataKey="balance"
                 stroke={theme.reportsGray}

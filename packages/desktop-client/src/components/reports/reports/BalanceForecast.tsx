@@ -32,6 +32,7 @@ import {
 import { FinancialText } from '#components/FinancialText';
 import { Page, PageHeader } from '#components/Page';
 import { PrivacyFilter } from '#components/PrivacyFilter';
+import { chartStyle } from '#components/reports/chart-theme';
 import { Container } from '#components/reports/Container';
 import { getCustomTick } from '#components/reports/getCustomTick';
 import { computePadding } from '#components/reports/graphs/util/computePadding';
@@ -523,11 +524,10 @@ function BalanceForecastInner({ widget }: BalanceForecastInnerProps) {
                           )}
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" />
+                      <CartesianGrid {...chartStyle.grid} />
                       <XAxis
+                        {...chartStyle.axes}
                         dataKey="date"
-                        tick={{ fill: theme.pageText }}
-                        tickLine={{ stroke: theme.pageText }}
                         interval={
                           granularity === 'Daily'
                             ? Math.ceil(chartData.length / 10)
@@ -544,13 +544,13 @@ function BalanceForecastInner({ widget }: BalanceForecastInnerProps) {
                         }}
                       />
                       <YAxis
+                        {...chartStyle.axes}
                         domain={['auto', 'auto']}
                         tickFormatter={formatYTick}
-                        tick={{ fill: theme.pageText }}
-                        tickLine={{ stroke: theme.pageText }}
                         tickSize={0}
                       />
                       <Tooltip
+                        cursor={chartStyle.cursor}
                         isAnimationActive={false}
                         content={({ active, payload }) => {
                           if (active && payload && payload.length) {
@@ -559,11 +559,7 @@ function BalanceForecastInner({ widget }: BalanceForecastInnerProps) {
                                 style={{
                                   zIndex: 1000,
                                   pointerEvents: 'none',
-                                  borderRadius: 2,
-                                  boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-                                  backgroundColor: theme.menuBackground,
-                                  color: theme.menuItemText,
-                                  padding: 10,
+                                  ...chartStyle.tooltip,
                                 }}
                               >
                                 <div style={{ marginBottom: 5 }}>
@@ -604,7 +600,7 @@ function BalanceForecastInner({ widget }: BalanceForecastInnerProps) {
                         stroke="url(#balance-forecast-line-gradient)"
                         strokeWidth={2}
                         dot={false}
-                        activeDot={{ r: 6 }}
+                        activeDot={{ ...chartStyle.activeDot, r: 6 }}
                         opacity={isUpdatingForecast ? 0.45 : 1}
                       />
                     </LineChart>

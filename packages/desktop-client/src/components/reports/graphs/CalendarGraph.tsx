@@ -3,7 +3,6 @@ import type { Ref } from 'react';
 import { Trans } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
@@ -19,6 +18,8 @@ import {
 
 import { FinancialText } from '#components/FinancialText';
 import { PrivacyFilter } from '#components/PrivacyFilter';
+import { chartStyle } from '#components/reports/chart-theme';
+import { ChartTooltipLabel } from '#components/reports/ChartTooltipLabel';
 import { useFormat } from '#hooks/useFormat';
 import { useResizeObserver } from '#hooks/useResizeObserver';
 
@@ -133,11 +134,12 @@ export function CalendarGraph({
                           marginRight: 4,
                         }}
                       >
-                        <Trans>Income:</Trans>
+                        <ChartTooltipLabel color={theme.reportsNumberPositive}>
+                          <Trans>Income:</Trans>
+                        </ChartTooltipLabel>
                       </View>
                       <View
                         style={{
-                          color: theme.reportsNumberPositive,
                           flexDirection: 'row',
                         }}
                       >
@@ -164,11 +166,12 @@ export function CalendarGraph({
                           marginRight: 4,
                         }}
                       >
-                        <Trans>Expenses:</Trans>
+                        <ChartTooltipLabel color={theme.reportsNumberNegative}>
+                          <Trans>Expenses:</Trans>
+                        </ChartTooltipLabel>
                       </View>
                       <View
                         style={{
-                          color: theme.reportsNumberNegative,
                           flexDirection: 'row',
                         }}
                       >
@@ -195,7 +198,7 @@ export function CalendarGraph({
               }
               placement="bottom end"
               style={{
-                ...styles.tooltip,
+                ...chartStyle.tooltip,
                 lineHeight: 1.5,
                 padding: '6px 10px',
               }}

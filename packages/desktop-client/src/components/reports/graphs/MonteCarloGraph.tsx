@@ -10,7 +10,10 @@ import {
   YAxis,
 } from 'recharts';
 
-import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  chartStyle,
+  useRechartsAnimation,
+} from '#components/reports/chart-theme';
 import { Container } from '#components/reports/Container';
 import type {
   FanChartDataPoint,
@@ -89,21 +92,16 @@ export function MonteCarloGraph({
             bottom: compact ? 0 : 10,
           }}
         >
-          {!compact && <CartesianGrid strokeDasharray="3 3" />}
-          <XAxis
-            dataKey="age"
-            hide={compact}
-            tick={{ fill: theme.pageText }}
-            tickLine={{ stroke: theme.pageText }}
-          />
+          {!compact && <CartesianGrid {...chartStyle.grid} />}
+          <XAxis {...chartStyle.axes} dataKey="age" hide={compact} />
           <YAxis
+            {...chartStyle.axes}
             hide={compact}
             tickFormatter={tickFormatter}
-            tick={{ fill: theme.pageText }}
-            tickLine={{ stroke: theme.pageText }}
           />
           {showTooltip && (
             <Tooltip
+              cursor={chartStyle.cursor}
               content={<MonteCarloGraphTooltip view={view} />}
               isAnimationActive={false}
             />
@@ -111,6 +109,7 @@ export function MonteCarloGraph({
           {view === 'all' ? (
             <>
               <Area
+                activeDot={chartStyle.activeDot}
                 type="monotone"
                 dataKey="band80"
                 stroke="none"
@@ -119,6 +118,7 @@ export function MonteCarloGraph({
                 {...animationProps}
               />
               <Area
+                activeDot={chartStyle.activeDot}
                 type="monotone"
                 dataKey="band50"
                 stroke="none"
@@ -127,6 +127,7 @@ export function MonteCarloGraph({
                 {...animationProps}
               />
               <Line
+                activeDot={chartStyle.activeDot}
                 type="monotone"
                 dataKey="p50"
                 dot={false}
@@ -137,6 +138,7 @@ export function MonteCarloGraph({
             </>
           ) : (
             <Area
+              activeDot={chartStyle.activeDot}
               type="monotone"
               dataKey={VIEW_DATA_KEYS[view]}
               stroke={theme.reportsChartFill}

@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import type { SankeyData } from 'recharts/types/chart/Sankey';
 
+import { chartStyle } from '#components/reports/chart-theme';
 import { Container } from '#components/reports/Container';
 import { useFormat } from '#hooks/useFormat';
 import { usePrivacyMode } from '#hooks/usePrivacyMode';
@@ -293,11 +294,7 @@ export function SankeyGraph({
                         className={css({
                           zIndex: 1000,
                           pointerEvents: 'none',
-                          borderRadius: 2,
-                          boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-                          backgroundColor: theme.menuBackground,
-                          color: theme.menuItemText,
-                          padding: 10,
+                          ...chartStyle.tooltip,
                         })}
                       >
                         <div style={{ lineHeight: 1.4 }}>

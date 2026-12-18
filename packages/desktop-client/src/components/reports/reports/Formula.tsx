@@ -478,9 +478,9 @@ function FormulaInner({ widget }: FormulaInnerProps) {
               }}
             >
               <Trans>
-                Formula that returns a color (e.g., &ldquo;red&rdquo;,
-                &ldquo;#ff0000&rdquo;). Leave blank for default. Use RESULT
-                variable to access the main formula result.
+                Formula that returns a color (e.g., &ldquo;red&rdquo;). Leave
+                blank for default. Use RESULT variable to access the main
+                formula result.
               </Trans>
             </div>
           </View>

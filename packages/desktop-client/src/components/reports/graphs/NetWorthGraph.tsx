@@ -20,9 +20,11 @@ import type { TooltipContentProps } from 'recharts';
 
 import { FinancialText } from '#components/FinancialText';
 import {
+  chartStyle,
   getColorScale,
   useRechartsAnimation,
 } from '#components/reports/chart-theme';
+import { ChartTooltipLabel } from '#components/reports/ChartTooltipLabel';
 import { Container } from '#components/reports/Container';
 import { numberFormatterTooltip } from '#components/reports/numberFormatter';
 import { getIntervalFormat } from '#components/reports/ReportOptions';
@@ -59,11 +61,7 @@ function TrendTooltip({ active, payload, style }: TrendTooltipProps) {
           {
             zIndex: 1000,
             pointerEvents: 'none',
-            borderRadius: 2,
-            boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-            backgroundColor: theme.menuBackground,
-            color: theme.menuItemText,
-            padding: 10,
+            ...chartStyle.tooltip,
           },
           style,
         ])}
@@ -138,11 +136,7 @@ function StackedTooltip({
           {
             zIndex: 1000,
             pointerEvents: 'auto',
-            borderRadius: 2,
-            boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-            backgroundColor: theme.menuBackground,
-            color: theme.menuItemText,
-            padding: 10,
+            ...chartStyle.tooltip,
             fontSize: 12,
             maxHeight: '80vh',
             overflowY: 'auto',
@@ -173,7 +167,7 @@ function StackedTooltip({
               const percent = total !== 0 ? (value / total) * 100 : 0;
 
               return (
-                <tr key={accountId} style={{ color: entry.color }}>
+                <tr key={accountId}>
                   <td
                     style={{
                       textAlign: 'left',
@@ -184,20 +178,18 @@ function StackedTooltip({
                           : undefined,
                     }}
                   >
-                    {accountName}
+                    <ChartTooltipLabel color={entry.color}>
+                      {accountName}
+                    </ChartTooltipLabel>
                   </td>
                   <td style={{ textAlign: 'right' }}>
-                    <span style={{ color: theme.pageText }}>
-                      <FinancialText>
-                        {format(value, 'financial')}
-                      </FinancialText>
-                    </span>
+                    <FinancialText>{format(value, 'financial')}</FinancialText>
                   </td>
                   {showPercentage && (
-                    <td style={{ textAlign: 'right' }}>
-                      <span style={{ color: theme.pageText }}>
-                        <FinancialText>{percent.toFixed(1)}%</FinancialText>
-                      </span>
+                    <td
+                      style={{ textAlign: 'right', color: theme.pageTextLight }}
+                    >
+                      <FinancialText>{percent.toFixed(1)}%</FinancialText>
                     </td>
                   )}
                 </tr>
@@ -318,7 +310,8 @@ export function NetWorthGraph({
     const scale = getColorScale('qualitative');
     return sortedAccounts.reduce(
       (acc, account, index) => {
-        acc[account.id] = scale[index % scale.length];
+        acc[account.id] =
+          scale[(sortedAccounts.length - 1 - index) % scale.length];
         return acc;
       },
       {} as Record<string, string>,
@@ -384,26 +377,25 @@ export function NetWorthGraph({
                 setIsTooltipActive(true)
               }
             >
-              {compact ? null : (
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              {(!compact || !isNarrowWidth) && (
+                <CartesianGrid {...chartStyle.grid} vertical={false} />
               )}
               <XAxis
+                {...chartStyle.axes}
                 dataKey="x"
                 hide={compact}
-                tick={{ fill: theme.pageText }}
-                tickLine={{ stroke: theme.pageText }}
                 ticks={weeklyTicks}
               />
               <YAxis
+                {...chartStyle.axes}
                 dataKey={mode === 'trend' ? 'y' : undefined}
                 domain={mode === 'trend' ? ['auto', 'auto'] : undefined}
                 hide={compact}
                 tickFormatter={tickFormatter}
-                tick={{ fill: theme.pageText }}
-                tickLine={{ stroke: theme.pageText }}
               />
               {effectiveShowTooltip && mode === 'trend' && (
                 <Tooltip
+                  cursor={chartStyle.cursor}
                   content={props => <TrendTooltip {...props} style={style} />}
                   formatter={numberFormatterTooltip}
                   isAnimationActive={false}
@@ -411,6 +403,7 @@ export function NetWorthGraph({
               )}
               {effectiveShowTooltip && mode === 'stacked' && (
                 <Tooltip
+                  cursor={chartStyle.cursor}
                   content={props => (
                     <StackedTooltip
                       {...props}
@@ -456,14 +449,15 @@ export function NetWorthGraph({
               ) : (
                 sortedAccounts.map(account => (
                   <Area
+                    activeDot={chartStyle.activeDot}
                     key={account.id}
                     type={interpolationType}
                     dataKey={account.id}
                     stackId="1"
                     stroke={colors[account.id]}
                     fill={colors[account.id]}
-                    fillOpacity={0.5}
-                    strokeWidth={2}
+                    fillOpacity={0.25}
+                    strokeWidth={1.5}
                     {...animationProps}
                     connectNulls
                     onMouseEnter={() => setHoveredAccountId(account.id)}

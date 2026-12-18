@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
-import { theme } from '@actual-app/components/theme';
 import { css } from '@emotion/css';
+
+import { chartStyle } from '#components/reports/chart-theme';
 
 type PayloadItem = {
   payload: {
@@ -31,11 +32,7 @@ export function MonteCarloHistogramTooltip({
         className={css({
           zIndex: 1000,
           pointerEvents: 'none',
-          borderRadius: 2,
-          boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-          backgroundColor: theme.menuBackground,
-          color: theme.menuItemText,
-          padding: 10,
+          ...chartStyle.tooltip,
         })}
       >
         {t(
