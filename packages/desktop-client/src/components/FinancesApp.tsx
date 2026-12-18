@@ -41,10 +41,14 @@ import { NarrowAlternate, WideComponent } from './responsive';
 import { useMultiuserEnabled } from './ServerContext';
 import {
   AdvancedSettings,
+  AppearanceSettings,
+  BudgetSettings,
+  DataSettings,
   ExperimentalSettings,
   GeneralSettings,
   Settings,
   SettingsIndex,
+  SyncSettings,
 } from './settings';
 import { FloatableSidebar } from './sidebar';
 import { SidebarMenuRoute } from './sidebar/SidebarMenuRoute';
@@ -400,6 +404,13 @@ export function FinancesApp() {
                     <Route path="/settings" element={<Settings />}>
                       <Route index element={<SettingsIndex />} />
                       <Route path="general" element={<GeneralSettings />} />
+                      <Route
+                        path="appearance"
+                        element={<AppearanceSettings />}
+                      />
+                      <Route path="budget" element={<BudgetSettings />} />
+                      <Route path="sync" element={<SyncSettings />} />
+                      <Route path="data" element={<DataSettings />} />
                       <Route
                         path="schedules"
                         element={
