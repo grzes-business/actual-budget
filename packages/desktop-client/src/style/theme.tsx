@@ -23,7 +23,9 @@ import {
   validateThemeCssSafely,
 } from './customThemes';
 
-const themes = {
+export { sidebarRedesignLightCss };
+
+export const themes = {
   light: { name: 'Light', colors: lightThemeCss },
   dark: { name: 'Dark', colors: darkThemeCss },
   midnight: { name: 'Midnight', colors: midnightThemeCss },
@@ -46,6 +48,10 @@ export const darkThemeOptions = Object.entries({
   midnight: themes.midnight,
   graphite: themes.graphite,
 }).map(([key, { name }]) => [key, name] as [DarkTheme, string]);
+
+function pickDarkJson(darkJson?: string, lightJson?: string) {
+  return darkJson === undefined ? lightJson : darkJson;
+}
 
 export function useTheme() {
   const [theme = 'auto', setThemePref] = useGlobalPref('theme');
@@ -131,11 +137,26 @@ export function ThemeStyle() {
 
   // Rendered rather than injected from an effect so the CSS variables exist
   // in the same commit as any consumer effect that reads them.
-  const customLightTheme = parseInstalledTheme(installedCustomLightThemeJson);
+  const isDark =
+    activeTheme === 'dark' ||
+    activeTheme === 'midnight' ||
+    activeTheme === 'graphite';
+  const customLightTheme = parseInstalledTheme(
+    isDark
+      ? pickDarkJson(
+          installedCustomDarkThemeJson,
+          installedCustomLightThemeJson,
+        )
+      : installedCustomLightThemeJson,
+  );
   const themeColors =
     getBaseThemeColors(customLightTheme?.baseTheme) ??
     getBaseThemeColors(
-      activeTheme === 'auto' ? lightThemePreference : activeTheme,
+      activeTheme === 'auto' || activeTheme === 'light'
+        ? lightThemePreference
+        : activeTheme === 'dark'
+          ? darkThemePreference
+          : activeTheme,
     ) ??
     (activeTheme === 'auto' ? themes.light.colors : undefined);
 
@@ -225,7 +246,16 @@ export function CustomThemeStyle() {
       }
     } else {
       baseCss = safeValidate(
-        parseInstalledTheme(installedCustomLightThemeJson)?.cssContent,
+        parseInstalledTheme(
+          activeTheme === 'dark' ||
+            activeTheme === 'midnight' ||
+            activeTheme === 'graphite'
+            ? pickDarkJson(
+                installedCustomDarkThemeJson,
+                installedCustomLightThemeJson,
+              )
+            : installedCustomLightThemeJson,
+        )?.cssContent,
         'Invalid custom theme CSS',
       );
     }

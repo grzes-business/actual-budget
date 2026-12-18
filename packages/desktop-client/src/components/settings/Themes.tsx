@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
+import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { SvgCode } from '@actual-app/components/icons/v1';
 import { Menu } from '@actual-app/components/menu';
 import { Select } from '@actual-app/components/select';
@@ -32,7 +33,9 @@ import type { InstalledTheme } from '#style/customThemes';
 
 import { SettingsGroup } from './SettingsGroup';
 import { SettingsRow } from './SettingsRow';
+import { ThemeCreatorPanel } from './ThemeCreatorPanel';
 import { ThemeInstaller } from './ThemeInstaller';
+import { ThemePicker } from './ThemePicker';
 
 const INSTALL_NEW_VALUE = '__install_new__';
 const INSTALL_CUSTOM_LIGHT = '__install_custom_light__';
@@ -46,10 +49,12 @@ type InstallerState = {
 
 export function ThemeSettings() {
   const { t } = useTranslation();
+  const { isNarrowWidth } = useResponsive();
   const [theme, switchTheme] = useTheme();
   const [lightTheme, switchLightTheme] = usePreferredLightTheme();
   const [darkTheme, switchDarkTheme] = usePreferredDarkTheme();
   const [showInstaller, setShowInstaller] = useState<InstallerState>(null);
+  const [creatorMode, setCreatorMode] = useState<'light' | 'dark' | null>(null);
   const showInstallerRef = useRef<InstallerState>(null);
   showInstallerRef.current = showInstaller;
 
@@ -67,22 +72,30 @@ export function ThemeSettings() {
   );
   const installedCustomDarkTheme = parseInstalledTheme(installedDarkThemeJson);
 
+  const activeSlot = ['dark', 'midnight', 'graphite'].includes(theme)
+    ? 'dark'
+    : 'light';
+  const activeCustomTheme =
+    activeSlot === 'dark'
+      ? installedCustomDarkTheme
+      : installedCustomLightTheme;
+
   const buildOptions = useCallback(() => {
     const options: Array<readonly [string, string] | typeof Menu.line> = [
       ...themeOptions,
     ];
 
-    if (theme !== 'auto' && installedCustomLightTheme) {
+    if (theme !== 'auto' && activeCustomTheme) {
       options.push([
-        `custom:${installedCustomLightTheme.id}`,
-        installedCustomLightTheme.name,
+        `custom:${activeCustomTheme.id}`,
+        activeCustomTheme.name,
       ] as const);
     }
     options.push(Menu.line);
     options.push([INSTALL_NEW_VALUE, t('Custom theme')] as const);
 
     return options;
-  }, [installedCustomLightTheme, theme, t]);
+  }, [activeCustomTheme, theme, t]);
 
   const buildLightOptions = useCallback(() => {
     const options: Array<readonly [string, string] | typeof Menu.line> = [
@@ -118,17 +131,17 @@ export function ThemeSettings() {
   }, [installedCustomDarkTheme, t]);
 
   const getCurrentValue = useCallback(() => {
-    if (installedCustomLightTheme && theme !== 'auto') {
-      return `custom:${installedCustomLightTheme.id}`;
+    if (activeCustomTheme && theme !== 'auto') {
+      return `custom:${activeCustomTheme.id}`;
     }
     return theme;
-  }, [installedCustomLightTheme, theme]);
+  }, [activeCustomTheme, theme]);
 
   const handleThemeChange = useCallback(
     (value: string) => {
       if (value === INSTALL_NEW_VALUE) {
         setShowInstaller({
-          slot: 'light',
+          slot: activeSlot,
           switchThemeOnSuccess: theme === 'auto' ? 'light' : undefined,
         });
         return;
@@ -140,7 +153,13 @@ export function ThemeSettings() {
         switchTheme(value as Theme);
       }
     },
-    [theme, setInstalledLightThemeJson, setInstalledDarkThemeJson, switchTheme],
+    [
+      theme,
+      activeSlot,
+      setInstalledLightThemeJson,
+      setInstalledDarkThemeJson,
+      switchTheme,
+    ],
   );
 
   const handleLightThemeChange = useCallback(
@@ -197,9 +216,9 @@ export function ThemeSettings() {
     setShowInstaller(
       theme === 'auto'
         ? { slot: 'light', catalogMode: 'light' }
-        : { slot: 'light' },
+        : { slot: activeSlot },
     );
-  }, [theme]);
+  }, [theme, activeSlot]);
 
   if (showInstaller) {
     return (
@@ -223,6 +242,45 @@ export function ThemeSettings() {
             mode={showInstaller.catalogMode}
           />
         </View>
+      </SettingsGroup>
+    );
+  }
+
+  if (!isNarrowWidth) {
+    return (
+      <SettingsGroup
+        title={t('Themes')}
+        description={
+          <Trans>
+            Pick a theme for each appearance. Hover a card to preview it.
+          </Trans>
+        }
+      >
+        {creatorMode && (
+          <ThemeCreatorPanel
+            mode={creatorMode}
+            onClose={() => setCreatorMode(null)}
+          />
+        )}
+        <ThemePicker
+          onInstall={slot => setShowInstaller({ slot, catalogMode: slot })}
+          onNewTheme={setCreatorMode}
+        />
+        {hasCustomCssOverride && (
+          <SettingsRow
+            title={t('Custom CSS is active')}
+            control={
+              <Button
+                aria-label={t('Custom CSS override active — click to edit')}
+                onPress={handleEditOverride}
+                style={{ gap: spacing.xs }}
+              >
+                <Trans>Edit</Trans>
+                <SvgCode style={{ width: 14, height: 14 }} />
+              </Button>
+            }
+          />
+        )}
       </SettingsGroup>
     );
   }
