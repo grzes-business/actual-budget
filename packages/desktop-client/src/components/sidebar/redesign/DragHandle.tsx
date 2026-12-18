@@ -1,9 +1,8 @@
 import { Button } from 'react-aria-components';
 
-import { SvgMenu } from '@actual-app/components/icons/v1';
+import { SvgDrag } from '@actual-app/components/icons/v3';
 import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { radius } from '@actual-app/components/tokens';
+import { layout, theme } from '@actual-app/components/theme';
 import { css } from '@emotion/css';
 
 export function DragHandle() {
@@ -24,13 +23,13 @@ export function DragHandle() {
           border: 'none',
           background: 'none',
           color: 'inherit',
-          borderRadius: radius.sm,
+          borderRadius: layout.radiusSm,
           outline: `2px solid ${theme.formInputBorderSelected}`,
           outlineOffset: 1,
         },
       })}
     >
-      <SvgMenu style={{ width: 10, height: 10 }} />
+      <SvgDrag width={16} height={16} aria-hidden />
     </Button>
   );
 }

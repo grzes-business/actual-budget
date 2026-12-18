@@ -26,6 +26,29 @@ describe('parseSidebarMenuItems', () => {
     );
   });
 
+  it('shows the Manage items by default on the redesigned desktop sidebar', () => {
+    expect(parseSidebarMenuItems(undefined, true)).toEqual([
+      { id: 'budget', hidden: false },
+      { id: 'reports', hidden: false },
+      { id: 'schedules', hidden: false },
+      { id: 'payees', hidden: false },
+      { id: 'rules', hidden: false },
+      { id: 'tags', hidden: false },
+      { id: 'bank-sync', hidden: false },
+    ]);
+  });
+
+  it('respects saved visibility in the redesigned desktop sidebar', () => {
+    const saved = [
+      { id: 'payees', hidden: true },
+      { id: 'rules', hidden: false },
+    ];
+    const items = parseSidebarMenuItems(JSON.stringify(saved), true);
+    expect(
+      items.filter(item => item.id === 'payees' || item.id === 'rules'),
+    ).toEqual(saved);
+  });
+
   it('keeps the saved order and visibility', () => {
     const saved = [
       { id: 'payees', hidden: false },

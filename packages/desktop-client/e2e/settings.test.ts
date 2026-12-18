@@ -77,9 +77,14 @@ test.describe('Settings', () => {
   });
 
   test('moves pages between the sidebar and settings', async () => {
-    await settingsPage.settings
-      .locator('label[for="toggle-sidebar-item-payees"]')
-      .click();
+    const payeesToggle = settingsPage.settings.locator(
+      'label[for="toggle-sidebar-item-payees"]',
+    );
+    await payeesToggle.click();
+    await expect(
+      settingsPage.settingsNav.getByRole('link', { name: 'Payees' }),
+    ).toBeVisible();
+    await payeesToggle.click();
     await settingsPage.settings
       .locator('label[for="toggle-sidebar-item-schedules"]')
       .click();

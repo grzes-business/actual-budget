@@ -7,8 +7,8 @@ import { InitialFocus } from '@actual-app/components/initial-focus';
 import { Input } from '@actual-app/components/input';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { radius, spacing } from '@actual-app/components/tokens';
+import { layout, theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import type { AccountEntity } from '@actual-app/core/types/models';
 import { css } from '@emotion/css';
@@ -25,6 +25,7 @@ import { isTouchDevice } from '#util/isTouchDevice';
 import { AccountHoverCard } from './AccountHoverCard';
 import { DragHandle } from './DragHandle';
 import { SidebarBalance } from './SidebarBalance';
+import { selectedRowStyle } from './styles';
 import { SyncDot, useSyncDotLabel } from './SyncDot';
 import type { SyncDotStatus } from './SyncDot';
 import { useTreeItemEditing } from './treeItemEditing';
@@ -125,22 +126,22 @@ export function AccountRow({
       }}
       className={css({
         outline: 'none',
-        borderRadius: radius.sm,
+        borderRadius: layout.radiusSm,
         cursor: 'pointer',
-        color: isClosed ? theme.sidebarTextMuted : theme.sidebarItemText,
+        color: isClosed ? theme.sidebarTextSubdued : theme.sidebarItemText,
         ...(isUpdated && {
           fontWeight: 700,
           color: theme.sidebarItemTextUpdated,
         }),
-        ...(isActive && {
-          backgroundColor: theme.sidebarItemBackgroundSelected,
-          color: theme.sidebarItemTextSelected,
-          fontWeight: 'normal',
-        }),
+        ...(isActive && selectedRowStyle),
         '&[data-hovered], &[data-focus-visible]': {
           backgroundColor: isActive
             ? theme.sidebarItemBackgroundSelected
             : theme.sidebarItemBackgroundHover,
+        },
+        '&[data-focus-visible]': {
+          outline: `1px solid ${theme.sidebarRedesignItemAccentSelected}`,
+          outlineOffset: -1,
         },
         '&[data-dragging]': { opacity: 0.5 },
       })}
@@ -156,22 +157,14 @@ export function AccountRow({
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: spacing.xs,
-                paddingBlock: spacing.xs,
+                paddingBlock: spacing.xxs,
                 paddingRight: spacing.sm,
-                paddingLeft: level > 1 ? spacing.xs + spacing.sm : spacing.xs,
+                paddingLeft: level > 1 ? spacing.xl + spacing.sm : spacing.xl,
                 fontSize: 13,
                 textDecoration: isClosed ? 'line-through' : 'none',
               }}
             >
-              <View
-                style={{
-                  width: spacing.lg,
-                  flexShrink: 0,
-                  alignItems: 'center',
-                }}
-              >
-                {showSyncDot && <SyncDot status={status} />}
-              </View>
+              {showSyncDot && <SyncDot status={status} />}
               {isEditing ? (
                 <InitialFocus>
                   <Input
@@ -201,7 +194,7 @@ export function AccountRow({
                 binding={bindings.accountBalance(account.id)}
                 style={{
                   fontSize: 12,
-                  color: 'inherit',
+                  color: isActive ? 'inherit' : theme.sidebarTextSubdued,
                   marginLeft: spacing.xs,
                 }}
               />

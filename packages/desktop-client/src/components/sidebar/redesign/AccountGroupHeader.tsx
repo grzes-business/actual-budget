@@ -11,8 +11,8 @@ import { InitialFocus } from '@actual-app/components/initial-focus';
 import { Input } from '@actual-app/components/input';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
-import { radius, spacing } from '@actual-app/components/tokens';
+import { layout, theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import type {
   AccountEntity,
@@ -106,7 +106,7 @@ export function AccountGroupHeader({
       onAction={() => treeState?.toggleKey(key)}
       className={css({
         outline: 'none',
-        borderRadius: radius.sm,
+        borderRadius: layout.radiusSm,
         marginBottom: spacing.xxs,
         ...(isDropZoneActive && dropZoneStyle),
         '&[data-dragging]': { opacity: 0.5 },
@@ -122,7 +122,7 @@ export function AccountGroupHeader({
               paddingBlock: spacing.xs,
               paddingLeft: spacing.xs,
               paddingRight: spacing.sm,
-              borderRadius: radius.sm,
+              borderRadius: layout.radiusSm,
               cursor: 'pointer',
               '[data-hovered] > &, [data-focus-visible] > &': {
                 backgroundColor: theme.sidebarItemBackgroundHover,

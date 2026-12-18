@@ -2,8 +2,7 @@ import type { ComponentProps, ComponentType, SVGProps } from 'react';
 
 import { Button } from '@actual-app/components/button';
 import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { radius } from '@actual-app/components/tokens';
+import { layout, theme } from '@actual-app/components/theme';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { css } from '@emotion/css';
 
@@ -46,17 +45,21 @@ export function SidebarIconButton({
             : 'transparent',
           '&[data-hovered], &[data-focus-visible]': {
             backgroundColor: theme.sidebarControlBackground,
-            color: theme.sidebarItemTextSelected,
+            color: theme.sidebarItemText,
+          },
+          '&[data-focus-visible]': {
+            outline: `1px solid ${theme.sidebarRedesignItemAccentSelected}`,
           },
         })}
         style={{
-          width: 18,
-          height: 18,
+          width: 24,
+          height: 24,
           padding: 0,
-          borderRadius: radius.sm,
+          flexShrink: 0,
+          borderRadius: layout.radiusSm,
         }}
       >
-        <Icon width={12} height={12} style={{ flexShrink: 0 }} />
+        <Icon width={16} height={16} aria-hidden style={{ flexShrink: 0 }} />
       </Button>
     </Tooltip>
   );

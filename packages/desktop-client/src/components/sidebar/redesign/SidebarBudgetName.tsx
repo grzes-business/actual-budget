@@ -1,8 +1,8 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import { SvgTime } from '@actual-app/components/icons/v1';
-import { SvgPencil1 } from '@actual-app/components/icons/v2';
+import { SvgEdit, SvgHistory } from '@actual-app/components/icons/v3';
 import { InitialFocus } from '@actual-app/components/initial-focus';
 import { Input } from '@actual-app/components/input';
 import { styles } from '@actual-app/components/styles';
@@ -14,7 +14,10 @@ import { View } from '@actual-app/components/view';
 import { isElectron } from '@actual-app/core/shared/environment';
 import { css, cx } from '@emotion/css';
 
+import { closeBudget } from '#budgetfiles/budgetfilesSlice';
+import { useContextMenu } from '#hooks/useContextMenu';
 import { useMetadataPref } from '#hooks/useMetadataPref';
+import { useNavigate } from '#hooks/useNavigate';
 import { pushModal } from '#modals/modalsSlice';
 import { useDispatch } from '#redux';
 
@@ -30,6 +33,39 @@ export function SidebarBudgetName({
   const { t } = useTranslation();
   const [budgetName, setBudgetNamePref] = useMetadataPref('budgetName');
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const triggerRef = useRef<HTMLDivElement>(null);
+
+  function loadBackup() {
+    dispatch(pushModal({ modal: { name: 'load-backup', options: {} } }));
+  }
+
+  useContextMenu({
+    triggerRef,
+    enabled: !isEditing,
+    items: [
+      {
+        name: 'rename',
+        text: t('Rename budget'),
+        onClick: () => onEditingChange(true),
+      },
+      {
+        name: 'settings',
+        text: t('Settings'),
+        onClick: () => void navigate('/settings'),
+      },
+      isElectron() && {
+        name: 'loadBackup',
+        text: t('Load Backup…'),
+        onClick: loadBackup,
+      },
+      {
+        name: 'close',
+        text: t('Switch file'),
+        onClick: () => void dispatch(closeBudget()),
+      },
+    ],
+  });
 
   const iconButtonClassName = cx(
     'hover-visible',
@@ -51,6 +87,7 @@ export function SidebarBudgetName({
   return (
     <>
       <View
+        ref={triggerRef}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
@@ -83,9 +120,10 @@ export function SidebarBudgetName({
           style={{ padding: spacing.xxs, flexShrink: 0 }}
           onPress={() => onEditingChange(true)}
         >
-          <SvgPencil1
-            width={11}
-            height={11}
+          <SvgEdit
+            width={16}
+            height={16}
+            aria-hidden
             style={{ color: theme.sidebarTextSubdued }}
           />
         </Button>
@@ -101,15 +139,12 @@ export function SidebarBudgetName({
               className={iconButtonClassName}
               aria-label={t('Load Backup…')}
               style={{ padding: spacing.xxs, flexShrink: 0 }}
-              onPress={() =>
-                dispatch(
-                  pushModal({ modal: { name: 'load-backup', options: {} } }),
-                )
-              }
+              onPress={loadBackup}
             >
-              <SvgTime
-                width={11}
-                height={11}
+              <SvgHistory
+                width={16}
+                height={16}
+                aria-hidden
                 style={{ color: theme.sidebarTextSubdued }}
               />
             </Button>

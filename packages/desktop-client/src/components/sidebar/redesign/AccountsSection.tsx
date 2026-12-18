@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { theme } from '@actual-app/components/theme';
 import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
@@ -41,10 +42,9 @@ export function AccountsSection() {
   return (
     <View
       style={{
-        flexGrow: 1,
-        minHeight: 0,
-        overflowY: 'auto',
-        paddingInline: spacing.sm,
+        margin: `${spacing.md}px ${spacing.sm}px 0`,
+        borderTop: `1px solid ${theme.sidebarBorder}`,
+        paddingTop: spacing.xs,
       }}
     >
       <View style={{ flexShrink: 0 }}>
@@ -98,7 +98,6 @@ export function AccountsSection() {
           onToggle={() => collapse.toggle('closed')}
           isDragDisabled={isSearching}
         />
-        <View style={{ height: spacing.md }} />
       </View>
     </View>
   );

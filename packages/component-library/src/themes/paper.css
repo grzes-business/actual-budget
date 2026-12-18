@@ -54,7 +54,7 @@
   --color-toBudgetZero: var(--color-numberPositive);
   --color-toBudgetNegative: var(--color-budgetNumberNegative);
 
-  --color-sidebarBackground: #f3f0e8;
+  --color-sidebarBackground: #ebe7dc;
   --color-sidebarItemBackgroundPending: #9a5b12;
   --color-sidebarItemBackgroundPositive: #23704a;
   --color-sidebarItemBackgroundFailed: #b0362b;

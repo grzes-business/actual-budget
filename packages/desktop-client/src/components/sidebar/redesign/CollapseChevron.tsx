@@ -1,7 +1,4 @@
-import {
-  SvgCheveronDown,
-  SvgCheveronRight,
-} from '@actual-app/components/icons/v1';
+import { SvgChevronRight } from '@actual-app/components/icons/v3';
 import { theme } from '@actual-app/components/theme';
 
 type CollapseChevronProps = {
@@ -15,9 +12,16 @@ export function CollapseChevron({
   size = 12,
   color = theme.sidebarTextSubdued,
 }: CollapseChevronProps) {
-  const Chevron = isOpen ? SvgCheveronDown : SvgCheveronRight;
-
   return (
-    <Chevron width={size} height={size} style={{ flexShrink: 0, color }} />
+    <SvgChevronRight
+      width={size}
+      height={size}
+      aria-hidden
+      style={{
+        flexShrink: 0,
+        color,
+        transform: isOpen ? 'rotate(90deg)' : undefined,
+      }}
+    />
   );
 }

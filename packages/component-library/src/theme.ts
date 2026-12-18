@@ -46,6 +46,8 @@ export const theme = {
   sidebarItemBackgroundPositive: 'var(--color-sidebarItemBackgroundPositive)',
   sidebarItemBackgroundFailed: 'var(--color-sidebarItemBackgroundFailed)',
   sidebarItemAccentSelected: 'var(--color-sidebarItemAccentSelected)',
+  sidebarRedesignItemAccentSelected:
+    'var(--color-sidebarRedesignItemAccentSelected, var(--color-sidebarItemAccentSelected))',
   sidebarItemBackgroundHover: 'var(--color-sidebarItemBackgroundHover)',
   sidebarItemText: 'var(--color-sidebarItemText)',
   sidebarItemTextUpdated: 'var(--color-sidebarItemTextUpdated)',

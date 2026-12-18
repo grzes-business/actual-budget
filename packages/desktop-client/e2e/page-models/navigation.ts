@@ -71,10 +71,17 @@ export class Navigation {
     this.page = page;
   }
 
+  private accountItem(accountName: string) {
+    const name = new RegExp(`^${accountName}`);
+    return this.page
+      .getByRole('navigation', { name: 'Sidebar' })
+      .getByRole('treegrid')
+      .getByRole('row', { name })
+      .or(this.page.getByRole('link', { name }));
+  }
+
   async goToAccountPage(accountName: string) {
-    await this.page
-      .getByRole('link', { name: new RegExp(`^${accountName}`) })
-      .click();
+    await this.accountItem(accountName).click();
 
     return new AccountPage(this.page);
   }
@@ -100,24 +107,30 @@ export class Navigation {
   }
 
   async goToRulesPage() {
-    const settingsPage = await this.goToSettingsPage();
-    await settingsPage.goToSection('Rules');
-
+    await this.goToManagePage('Rules');
     return new RulesPage(this.page);
   }
 
   async goToPayeesPage() {
-    const settingsPage = await this.goToSettingsPage();
-    await settingsPage.goToSection('Payees');
-
+    await this.goToManagePage('Payees');
     return new PayeesPage(this.page);
   }
 
   async goToBankSyncPage() {
-    const settingsPage = await this.goToSettingsPage();
-    await settingsPage.goToSection('Bank Sync');
-
+    await this.goToManagePage('Bank Sync');
     return new BankSyncPage(this.page);
+  }
+
+  private async goToManagePage(name: 'Rules' | 'Payees' | 'Bank Sync') {
+    const manageLink = this.page
+      .getByRole('group', { name: 'Manage' })
+      .getByRole('link', { name, exact: true });
+    if (await manageLink.isVisible()) {
+      await manageLink.click();
+    } else {
+      const settingsPage = await this.goToSettingsPage();
+      await settingsPage.goToSection(name);
+    }
   }
 
   async goToSettingsPage() {
@@ -159,9 +172,7 @@ export class Navigation {
   }
 
   async rightClickAccount(accountName: string) {
-    await this.page
-      .getByRole('link', { name: new RegExp(`^${accountName}`) })
-      .click({ button: 'right' });
+    await this.accountItem(accountName).click({ button: 'right' });
   }
 
   async rightClickBudgetName() {
