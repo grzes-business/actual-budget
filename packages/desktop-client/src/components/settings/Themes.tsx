@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
+import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { SvgCode } from '@actual-app/components/icons/v1';
 import { Menu } from '@actual-app/components/menu';
 import { Select } from '@actual-app/components/select';
@@ -33,6 +34,7 @@ import type { InstalledTheme } from '#style/customThemes';
 import { SettingsGroup } from './SettingsGroup';
 import { SettingsRow } from './SettingsRow';
 import { ThemeInstaller } from './ThemeInstaller';
+import { ThemePicker } from './ThemePicker';
 
 const INSTALL_NEW_VALUE = '__install_new__';
 const INSTALL_CUSTOM_LIGHT = '__install_custom_light__';
@@ -46,6 +48,7 @@ type InstallerState = {
 
 export function ThemeSettings() {
   const { t } = useTranslation();
+  const { isNarrowWidth } = useResponsive();
   const [theme, switchTheme] = useTheme();
   const [lightTheme, switchLightTheme] = usePreferredLightTheme();
   const [darkTheme, switchDarkTheme] = usePreferredDarkTheme();
@@ -223,6 +226,38 @@ export function ThemeSettings() {
             mode={showInstaller.catalogMode}
           />
         </View>
+      </SettingsGroup>
+    );
+  }
+
+  if (!isNarrowWidth) {
+    return (
+      <SettingsGroup
+        title={t('Themes')}
+        description={
+          <Trans>
+            Pick a theme for each appearance. Hover a card to preview it.
+          </Trans>
+        }
+      >
+        <ThemePicker
+          onInstall={slot => setShowInstaller({ slot, catalogMode: slot })}
+        />
+        {hasCustomCssOverride && (
+          <SettingsRow
+            title={t('Custom CSS is active')}
+            control={
+              <Button
+                aria-label={t('Custom CSS override active — click to edit')}
+                onPress={handleEditOverride}
+                style={{ gap: spacing.xs }}
+              >
+                <Trans>Edit</Trans>
+                <SvgCode style={{ width: 14, height: 14 }} />
+              </Button>
+            }
+          />
+        )}
       </SettingsGroup>
     );
   }
