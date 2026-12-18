@@ -2,6 +2,10 @@ import type { Locator, Page } from '@playwright/test';
 
 type SettingsSection =
   | 'General'
+  | 'Appearance'
+  | 'Budget'
+  | 'Sync and security'
+  | 'Data and backups'
   | 'Payees'
   | 'Rules'
   | 'Bank Sync'
@@ -51,12 +55,18 @@ export class SettingsPage {
   }
 
   async exportData() {
-    await this.goToSection('General');
+    const viewport = this.page.viewportSize();
+    await this.goToSection(
+      viewport && viewport.width < 512 ? 'General' : 'Data and backups',
+    );
     await this.exportDataButton.click();
   }
 
   async useBudgetType(budgetType: 'Envelope' | 'Tracking') {
-    await this.goToSection('General');
+    const viewport = this.page.viewportSize();
+    await this.goToSection(
+      viewport && viewport.width < 512 ? 'General' : 'Budget',
+    );
     await this.switchBudgetTypeButton.waitFor();
 
     const buttonText = await this.switchBudgetTypeButton.textContent();

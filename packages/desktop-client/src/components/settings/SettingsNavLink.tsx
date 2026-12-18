@@ -4,19 +4,25 @@ import { NavLink } from 'react-router';
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { SvgCheveronRight } from '@actual-app/components/icons/v1';
 import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
-import { radius, spacing } from '@actual-app/components/tokens';
+import { layout, theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { css } from '@emotion/css';
 
 type SettingsNavLinkProps = {
   title: string;
-  Icon:
+  Icon?:
     | ComponentType<SVGProps<SVGElement>>
     | ComponentType<SVGProps<SVGSVGElement>>;
   to: string;
+  end?: boolean;
 };
 
-export function SettingsNavLink({ title, Icon, to }: SettingsNavLinkProps) {
+export function SettingsNavLink({
+  title,
+  Icon,
+  to,
+  end,
+}: SettingsNavLinkProps) {
   const { isNarrowWidth } = useResponsive();
 
   if (isNarrowWidth) {
@@ -35,7 +41,7 @@ export function SettingsNavLink({ title, Icon, to }: SettingsNavLinkProps) {
           '& + &': { borderTop: `1px solid ${theme.settingsCardBorder}` },
         })}
       >
-        <Icon width={16} height={16} style={{ flexShrink: 0 }} />
+        {Icon && <Icon width={16} height={16} style={{ flexShrink: 0 }} />}
         <span style={{ flex: 1 }}>{title}</span>
         <SvgCheveronRight
           width={20}
@@ -49,31 +55,33 @@ export function SettingsNavLink({ title, Icon, to }: SettingsNavLinkProps) {
   return (
     <NavLink
       to={to}
-      className={({ isActive }) =>
-        css({
-          ...styles.smallText,
-          display: 'flex',
-          alignItems: 'center',
-          gap: spacing.sm,
-          padding: spacing.sm,
-          borderRadius: radius.sm,
-          textDecoration: 'none',
-          fontWeight: isActive ? 600 : 500,
-          color: isActive
-            ? theme.settingsNavItemTextSelected
-            : theme.settingsNavItemText,
-          backgroundColor: isActive
-            ? theme.settingsNavItemBackgroundSelected
-            : 'transparent',
-          ':hover': {
-            backgroundColor: isActive
-              ? theme.settingsNavItemBackgroundSelected
-              : theme.settingsNavItemBackgroundHover,
+      end={end}
+      className={css({
+        ...styles.smallText,
+        display: 'block',
+        flexShrink: 0,
+        padding: `${spacing.xs}px ${spacing.md}px`,
+        lineHeight: '20px',
+        borderRadius: layout.radiusSm,
+        textDecoration: 'none',
+        color: theme.settingsNavItemText,
+        ':hover': {
+          backgroundColor: theme.settingsNavItemBackgroundHover,
+        },
+        ':focus-visible': {
+          outline: `2px solid ${theme.formInputBorderSelected}`,
+          outlineOffset: -2,
+        },
+        '&[aria-current="page"]': {
+          fontWeight: 600,
+          backgroundColor: `var(--color-sidebarRedesignItemBackgroundSelected, ${theme.settingsNavItemBackgroundSelected})`,
+          boxShadow: `inset 2px 0 0 var(--color-sidebarRedesignItemAccentSelected, ${theme.settingsNavItemAccentSelected})`,
+          '[dir="rtl"] &': {
+            boxShadow: `inset -2px 0 0 var(--color-sidebarRedesignItemAccentSelected, ${theme.settingsNavItemAccentSelected})`,
           },
-        })
-      }
+        },
+      })}
     >
-      <Icon width={15} height={15} style={{ flexShrink: 0 }} />
       {title}
     </NavLink>
   );
