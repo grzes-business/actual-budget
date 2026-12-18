@@ -136,7 +136,9 @@ export function ThemeStyle() {
     activeTheme === 'midnight' ||
     activeTheme === 'graphite';
   const customLightTheme = parseInstalledTheme(
-    isDark ? installedCustomDarkThemeJson : installedCustomLightThemeJson,
+    isDark
+      ? (installedCustomDarkThemeJson ?? installedCustomLightThemeJson)
+      : installedCustomLightThemeJson,
   );
   const themeColors =
     getBaseThemeColors(customLightTheme?.baseTheme) ??
@@ -239,7 +241,7 @@ export function CustomThemeStyle() {
           activeTheme === 'dark' ||
             activeTheme === 'midnight' ||
             activeTheme === 'graphite'
-            ? installedCustomDarkThemeJson
+            ? (installedCustomDarkThemeJson ?? installedCustomLightThemeJson)
             : installedCustomLightThemeJson,
         )?.cssContent,
         'Invalid custom theme CSS',
