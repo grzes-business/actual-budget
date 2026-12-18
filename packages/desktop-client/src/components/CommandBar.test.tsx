@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CommandBar, openCommandBar } from './CommandBar';
 
 const setAppearance = vi.fn();
+let appearance = 'auto';
 const setLight = vi.fn();
 const setDark = vi.fn();
 const setLightJson = vi.fn();
@@ -29,7 +30,7 @@ vi.mock('#hooks/useGlobalPref', () => ({
   },
 }));
 vi.mock('#style', () => ({
-  useTheme: () => ['auto', setAppearance],
+  useTheme: () => [appearance, setAppearance],
   usePreferredLightTheme: () => ['light', setLight],
   usePreferredDarkTheme: () => ['dark', setDark],
 }));
@@ -66,6 +67,7 @@ function previews() {
 describe('CommandBar themes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    appearance = 'auto';
     vi.useRealTimers();
     Element.prototype.scrollIntoView = vi.fn();
   });
@@ -103,6 +105,16 @@ describe('CommandBar themes', () => {
     expect(setDark).toHaveBeenCalledWith('graphite');
     expect(setDarkJson).toHaveBeenCalledWith('null');
     expect(previews()).toBe(0);
+  });
+
+  it('normalizes legacy appearance when selecting into the active slot', async () => {
+    appearance = 'midnight';
+    const user = userEvent.setup();
+    await open();
+    await user.type(screen.getByRole('combobox'), 'Graphite');
+    await user.keyboard('{Enter}');
+    expect(setDark).toHaveBeenCalledWith('graphite');
+    expect(setAppearance).toHaveBeenCalledWith('dark');
   });
 
   it('switches preview with arrows and clears on Escape', async () => {

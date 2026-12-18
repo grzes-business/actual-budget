@@ -47,7 +47,7 @@ function customChoices(
 }
 
 export function useThemeChoices() {
-  const [appearance] = useTheme();
+  const [appearance, setAppearance] = useTheme();
   const [light, setLight] = usePreferredLightTheme();
   const [dark, setDark] = usePreferredDarkTheme();
   const [lightJson, setLightJson] = useGlobalPref('installedCustomLightTheme');
@@ -94,6 +94,15 @@ export function useThemeChoices() {
   }
 
   function selectChoice(choice: ThemeChoice) {
+    const activeMode =
+      appearance === 'light' || appearance === 'paper' ? 'light' : 'dark';
+    if (
+      appearance !== 'auto' &&
+      activeMode === choice.mode &&
+      appearance !== choice.mode
+    ) {
+      setAppearance(choice.mode);
+    }
     if (choice.mode === 'light') {
       setLightJson(serializeInstalledTheme(choice.custom ?? null));
       if (!choice.custom) setLight(choice.base as LightTheme);
