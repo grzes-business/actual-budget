@@ -48,8 +48,10 @@ function customChoice(custom: InstalledTheme | null, mode: Mode): Choice[] {
 
 export function ThemePicker({
   onInstall,
+  onNewTheme,
 }: {
   onInstall: (mode: Mode) => void;
+  onNewTheme: (mode: Mode) => void;
 }) {
   const { t } = useTranslation();
   const [appearance, setAppearance] = useTheme();
@@ -86,7 +88,14 @@ export function ThemePicker({
   const effectiveLight = appearance === 'paper' ? 'paper' : light;
   const effectiveDark =
     appearance === 'midnight' || appearance === 'graphite' ? appearance : dark;
+  const usesLegacyLightTheme =
+    darkJson === undefined &&
+    lightCustom !== null &&
+    ['dark', 'midnight', 'graphite'].includes(appearance);
   const selected = (choice: Choice) => {
+    if (choice.mode === 'dark' && !choice.custom && usesLegacyLightTheme) {
+      return false;
+    }
     const custom = choice.mode === 'light' ? lightCustom : darkCustom;
     return choice.custom
       ? choice.custom.id === custom?.id
@@ -318,12 +327,14 @@ export function ThemePicker({
         ))}
         <button
           type="button"
-          disabled
+          onClick={() => {
+            clearPreview();
+            onNewTheme(activeMode);
+          }}
           style={{
             ...buttonStyle,
             minHeight: 120,
             borderStyle: 'dashed',
-            opacity: 0.6,
           }}
         >
           + <Trans>New theme</Trans>

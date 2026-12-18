@@ -33,6 +33,7 @@ import type { InstalledTheme } from '#style/customThemes';
 
 import { SettingsGroup } from './SettingsGroup';
 import { SettingsRow } from './SettingsRow';
+import { ThemeCreatorPanel } from './ThemeCreatorPanel';
 import { ThemeInstaller } from './ThemeInstaller';
 import { ThemePicker } from './ThemePicker';
 
@@ -53,6 +54,7 @@ export function ThemeSettings() {
   const [lightTheme, switchLightTheme] = usePreferredLightTheme();
   const [darkTheme, switchDarkTheme] = usePreferredDarkTheme();
   const [showInstaller, setShowInstaller] = useState<InstallerState>(null);
+  const [creatorMode, setCreatorMode] = useState<'light' | 'dark' | null>(null);
   const showInstallerRef = useRef<InstallerState>(null);
   showInstallerRef.current = showInstaller;
 
@@ -254,8 +256,15 @@ export function ThemeSettings() {
           </Trans>
         }
       >
+        {creatorMode && (
+          <ThemeCreatorPanel
+            mode={creatorMode}
+            onClose={() => setCreatorMode(null)}
+          />
+        )}
         <ThemePicker
           onInstall={slot => setShowInstaller({ slot, catalogMode: slot })}
+          onNewTheme={setCreatorMode}
         />
         {hasCustomCssOverride && (
           <SettingsRow
