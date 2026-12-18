@@ -1,3 +1,5 @@
+import type { theme as themeTokens } from '@actual-app/components/theme';
+
 /**
  * Custom theme utilities: fetch, validation, and storage helpers.
  */
@@ -856,4 +858,533 @@ export function migrateLegacyOverride(params: {
     newLightJson: lightLegacy ? stripOverride(lightJson) : lightJson,
     newDarkJson: darkLegacy ? stripOverride(darkJson) : darkJson,
   };
+}
+
+export type ThemeSeeds = {
+  bg: string;
+  surface: string;
+  text: string;
+  muted: string;
+  accent: string;
+  positive: string;
+  negative: string;
+  warning: string;
+};
+
+export type ThemeLayout = {
+  radius: number;
+  cards: 'hairline' | 'shadow' | 'flat';
+  headers: 'uppercase' | 'normal';
+  font: 'inter' | 'system';
+};
+
+export type SavedCustomTheme = {
+  id: string;
+  name: string;
+  mode: 'light' | 'dark';
+  cssContent: string;
+  seeds: ThemeSeeds;
+  layout: ThemeLayout;
+};
+
+export const SEED_KEYS = [
+  'bg',
+  'surface',
+  'text',
+  'muted',
+  'accent',
+  'positive',
+  'negative',
+  'warning',
+] as const satisfies readonly (keyof ThemeSeeds)[];
+
+export const DEFAULT_SEEDS: Record<'light' | 'dark', ThemeSeeds> = {
+  dark: {
+    bg: '#14161b',
+    surface: '#191c22',
+    text: '#e3e6ec',
+    muted: '#8a90a0',
+    accent: '#7cc4a4',
+    positive: '#7cc4a4',
+    negative: '#e48f86',
+    warning: '#e0b35c',
+  },
+  light: {
+    bg: '#f4f2ee',
+    surface: '#fcfbf9',
+    text: '#25262b',
+    muted: '#6c6f78',
+    accent: '#3a63d8',
+    positive: '#25734f',
+    negative: '#b5392d',
+    warning: '#94600f',
+  },
+};
+
+export const DEFAULT_LAYOUT: ThemeLayout = {
+  radius: 6,
+  cards: 'hairline',
+  headers: 'uppercase',
+  font: 'inter',
+};
+
+function parseHex(hex: string): [number, number, number] {
+  let h = hex.replace('#', '');
+  if (h.length === 3) h = [...h].map(c => c + c).join('');
+  const n = parseInt(h.slice(0, 6), 16) || 0;
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function toHex(rgb: number[]): string {
+  return (
+    '#' +
+    rgb
+      .map(v =>
+        Math.max(0, Math.min(255, Math.round(v)))
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  );
+}
+
+export function mixColors(a: string, b: string, amount: number): string {
+  const ca = parseHex(a);
+  const cb = parseHex(b);
+  return toHex(ca.map((v, i) => v + (cb[i] - v) * amount));
+}
+
+function luminance(hex: string): number {
+  const [r, g, b] = parseHex(hex).map(v => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function contrastRatio(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+export function accentTextFor(accent: string): string {
+  return contrastRatio(accent, '#ffffff') >= contrastRatio(accent, '#000000')
+    ? '#ffffff'
+    : '#000000';
+}
+
+function rotateHue(hex: string, degrees: number): string {
+  const [r, g, b] = parseHex(hex).map(v => v / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  let h = 0;
+  let s = 0;
+  if (d) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+  }
+  h = (((h * 60 + degrees) % 360) + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  const sector = Math.floor(h / 60);
+  const [rr, gg, bb] = [
+    [c, x, 0],
+    [x, c, 0],
+    [0, c, x],
+    [0, x, c],
+    [x, 0, c],
+    [c, 0, x],
+  ][sector];
+  return toHex([(rr + m) * 255, (gg + m) * 255, (bb + m) * 255]);
+}
+
+export type Role =
+  | 'bg'
+  | 'surface'
+  | 'text'
+  | 'muted'
+  | 'accent'
+  | 'positive'
+  | 'negative'
+  | 'warning'
+  | 'raised'
+  | 'border'
+  | 'faint'
+  | 'accentText'
+  | 'negativeTint'
+  | 'positiveTint'
+  | 'warningTint'
+  | 'accentTint'
+  | 'accentHover'
+  | 'hover'
+  | 'selected'
+  | 'link'
+  | 'linkLight'
+  | 'shadow'
+  | 'overlay'
+  | 'transparent'
+  | 'chart1'
+  | 'chart2'
+  | 'chart3'
+  | 'chart4'
+  | 'chart5'
+  | 'chart6'
+  | 'chart7'
+  | 'chart8'
+  | 'chart9';
+
+export type ThemeColorKey = keyof typeof themeTokens;
+
+export const TOKEN_ROLES: Record<ThemeColorKey, Role> = {
+  pageBackground: 'bg',
+  pageBackgroundModalActive: 'raised',
+  pageBackgroundTopLeft: 'bg',
+  pageBackgroundBottomRight: 'raised',
+  pageBackgroundLineTop: 'accent',
+  pageBackgroundLineMid: 'bg',
+  pageBackgroundLineBottom: 'border',
+  pageText: 'text',
+  pageTextLight: 'muted',
+  pageTextSubdued: 'muted',
+  pageTextDark: 'text',
+  pageTextPositive: 'positive',
+  pageTextLink: 'link',
+  pageTextLinkLight: 'linkLight',
+  numberPositive: 'positive',
+  numberNegative: 'negative',
+  numberNeutral: 'muted',
+  cardBackground: 'surface',
+  cardBorder: 'border',
+  cardShadow: 'shadow',
+  tableBackground: 'surface',
+  tableRowBackgroundHover: 'hover',
+  tableText: 'text',
+  tableTextItemAdded: 'text',
+  tableTextLight: 'muted',
+  tableTextSubdued: 'faint',
+  tableTextSelected: 'text',
+  tableTextHover: 'muted',
+  tableTextInactive: 'faint',
+  tableHeaderText: 'muted',
+  tableHeaderBackground: 'raised',
+  tableBorder: 'border',
+  tableBorderSelected: 'accent',
+  tableBorderHover: 'faint',
+  tableBorderSeparator: 'border',
+  tableRowBackgroundHighlight: 'selected',
+  tableRowBackgroundHighlightText: 'text',
+  tableRowBackgroundAlternate: 'surface',
+  tableRowHeaderBackground: 'raised',
+  tableRowHeaderText: 'muted',
+  sidebarBackground: 'bg',
+  sidebarItemBackgroundPending: 'warningTint',
+  sidebarItemBackgroundPositive: 'positiveTint',
+  sidebarItemBackgroundFailed: 'negativeTint',
+  sidebarItemAccentSelected: 'accent',
+  sidebarRedesignItemAccentSelected: 'accent',
+  sidebarItemBackgroundHover: 'hover',
+  sidebarItemText: 'text',
+  sidebarItemTextUpdated: 'accent',
+  sidebarItemTextSelected: 'text',
+  sidebarBudgetName: 'text',
+  sidebarItemBackgroundSelected: 'selected',
+  sidebarHeaderText: 'muted',
+  sidebarTextSubdued: 'muted',
+  sidebarTextMuted: 'muted',
+  sidebarTextPositive: 'positive',
+  sidebarTextFailed: 'negative',
+  sidebarBackgroundFailedSubtle: 'negativeTint',
+  sidebarBorder: 'border',
+  sidebarControlBackground: 'raised',
+  sidebarBrand: 'accent',
+  settingsCardBackground: 'surface',
+  settingsCardBorder: 'border',
+  settingsCardText: 'text',
+  settingsCardTextSubdued: 'muted',
+  settingsNavItemText: 'muted',
+  settingsNavItemBackgroundHover: 'hover',
+  settingsNavItemAccentSelected: 'accent',
+  settingsNavItemTextSelected: 'text',
+  settingsNavItemBackgroundSelected: 'selected',
+  menuBackground: 'surface',
+  menuItemBackground: 'surface',
+  menuItemBackgroundHover: 'hover',
+  menuItemText: 'text',
+  menuItemTextHover: 'text',
+  menuItemTextSelected: 'accent',
+  menuItemTextHeader: 'muted',
+  menuBorder: 'border',
+  menuBorderHover: 'faint',
+  menuKeybindingText: 'muted',
+  menuAutoCompleteBackground: 'surface',
+  menuAutoCompleteBackgroundHover: 'hover',
+  menuAutoCompleteText: 'text',
+  menuAutoCompleteTextHover: 'text',
+  menuAutoCompleteTextHeader: 'muted',
+  menuAutoCompleteItemTextHover: 'text',
+  menuAutoCompleteItemText: 'text',
+  modalBackground: 'surface',
+  modalBorder: 'border',
+  mobileHeaderBackground: 'surface',
+  mobileHeaderText: 'text',
+  mobileHeaderTextSubdued: 'muted',
+  mobileHeaderTextHover: 'text',
+  mobilePageBackground: 'bg',
+  mobileNavBackground: 'surface',
+  mobileNavItem: 'muted',
+  mobileNavItemSelected: 'text',
+  mobileAccountShadow: 'shadow',
+  mobileAccountText: 'muted',
+  mobileTransactionSelected: 'selected',
+  mobileViewTheme: 'surface',
+  mobileConfigServerViewTheme: 'surface',
+  markdownNormal: 'accentTint',
+  markdownDark: 'accent',
+  markdownLight: 'accentTint',
+  buttonMenuText: 'text',
+  buttonMenuTextHover: 'text',
+  buttonMenuBackground: 'transparent',
+  buttonMenuBackgroundHover: 'hover',
+  buttonMenuBorder: 'border',
+  buttonMenuSelectedText: 'accentText',
+  buttonMenuSelectedTextHover: 'accentText',
+  buttonMenuSelectedBackground: 'accent',
+  buttonMenuSelectedBackgroundHover: 'accentHover',
+  buttonMenuSelectedBorder: 'accent',
+  buttonPrimaryText: 'accentText',
+  buttonPrimaryTextHover: 'accentText',
+  buttonPrimaryBackground: 'accent',
+  buttonPrimaryBackgroundHover: 'accentHover',
+  buttonPrimaryBorder: 'accent',
+  buttonPrimaryShadow: 'shadow',
+  buttonPrimaryDisabledText: 'faint',
+  buttonPrimaryDisabledBackground: 'border',
+  buttonPrimaryDisabledBorder: 'border',
+  buttonNormalText: 'text',
+  buttonNormalTextHover: 'text',
+  buttonNormalBackground: 'surface',
+  buttonNormalBackgroundHover: 'hover',
+  buttonNormalBorder: 'border',
+  buttonNormalShadow: 'shadow',
+  buttonNormalSelectedText: 'accentText',
+  buttonNormalSelectedBackground: 'accent',
+  buttonNormalDisabledText: 'faint',
+  buttonNormalDisabledBackground: 'raised',
+  buttonNormalDisabledBorder: 'border',
+  buttonBareText: 'text',
+  buttonBareTextHover: 'text',
+  buttonBareBackground: 'transparent',
+  buttonBareBackgroundHover: 'hover',
+  buttonBareBackgroundActive: 'selected',
+  buttonBareDisabledText: 'faint',
+  buttonBareDisabledBackground: 'transparent',
+  calendarText: 'text',
+  calendarBackground: 'surface',
+  calendarItemText: 'text',
+  calendarItemBackground: 'surface',
+  calendarSelectedBackground: 'accent',
+  datePickerRangeBackground: 'selected',
+  noticeBackground: 'positiveTint',
+  noticeBackgroundLight: 'positiveTint',
+  noticeBackgroundDark: 'positive',
+  noticeText: 'positive',
+  noticeTextLight: 'positive',
+  noticeTextDark: 'positive',
+  noticeTextMenu: 'positive',
+  noticeTextMenuHover: 'positive',
+  noticeBorder: 'positive',
+  warningBackground: 'warningTint',
+  warningText: 'warning',
+  warningTextLight: 'warning',
+  warningTextDark: 'warning',
+  warningBorder: 'warning',
+  errorBackground: 'negativeTint',
+  errorText: 'negative',
+  errorTextDark: 'negative',
+  errorTextDarker: 'negative',
+  errorTextMenu: 'negative',
+  errorBorder: 'negative',
+  upcomingBackground: 'accentTint',
+  upcomingText: 'accent',
+  upcomingBorder: 'accent',
+  formLabelText: 'accent',
+  formLabelBackground: 'accentTint',
+  formInputBackground: 'surface',
+  formInputBackgroundSelected: 'raised',
+  formInputBackgroundSelection: 'accent',
+  formInputBorder: 'border',
+  formInputTextReadOnlySelection: 'text',
+  formInputBorderSelected: 'accent',
+  formInputText: 'text',
+  formInputTextSelected: 'text',
+  formInputTextPlaceholder: 'faint',
+  formInputTextPlaceholderSelected: 'faint',
+  formInputTextSelection: 'accentText',
+  formInputShadowSelected: 'accent',
+  formInputTextHighlight: 'accent',
+  checkboxText: 'accentText',
+  checkboxBackgroundSelected: 'accent',
+  checkboxBorderSelected: 'accent',
+  checkboxShadowSelected: 'accent',
+  checkboxToggleBackground: 'faint',
+  checkboxToggleBackgroundSelected: 'accent',
+  checkboxToggleDisabled: 'border',
+  pillBackground: 'raised',
+  pillBackgroundLight: 'surface',
+  pillText: 'text',
+  pillTextHighlighted: 'text',
+  pillBorder: 'border',
+  pillBorderDark: 'border',
+  pillBackgroundSelected: 'selected',
+  pillTextSelected: 'text',
+  pillBorderSelected: 'accent',
+  pillTextSubdued: 'muted',
+  reportsRed: 'negative',
+  reportsBlue: 'link',
+  reportsGreen: 'positive',
+  reportsGray: 'muted',
+  reportsLabel: 'text',
+  reportsInnerLabel: 'text',
+  reportsChartFill: 'accent',
+  reportsNumberPositive: 'positive',
+  reportsNumberNegative: 'negative',
+  reportsNumberNeutral: 'muted',
+  chartQual1: 'chart1',
+  chartQual2: 'chart2',
+  chartQual3: 'chart3',
+  chartQual4: 'chart4',
+  chartQual5: 'chart5',
+  chartQual6: 'chart6',
+  chartQual7: 'chart7',
+  chartQual8: 'chart8',
+  chartQual9: 'chart9',
+  budgetNumberPositive: 'positive',
+  budgetNumberNegative: 'negative',
+  budgetNumberNegativeBackground: 'negativeTint',
+  budgetNumberNeutral: 'text',
+  budgetNumberZero: 'faint',
+  toBudgetPositive: 'positive',
+  toBudgetZero: 'faint',
+  toBudgetNegative: 'negative',
+  templateNumberFunded: 'positive',
+  templateNumberUnderFunded: 'warning',
+  noteTagBackground: 'accentTint',
+  noteTagBackgroundHover: 'selected',
+  noteTagDefault: 'raised',
+  noteTagText: 'text',
+  budgetOtherMonth: 'bg',
+  budgetCurrentMonth: 'surface',
+  budgetHeaderOtherMonth: 'raised',
+  budgetHeaderCurrentMonth: 'raised',
+  floatingActionBarBackground: 'accent',
+  floatingActionBarBorder: 'accent',
+  floatingActionBarText: 'accentText',
+  tooltipText: 'text',
+  tooltipBackground: 'surface',
+  tooltipBorder: 'border',
+  calendarCellBackground: 'surface',
+  overlayBackground: 'overlay',
+};
+
+function buildPalette(seeds: ThemeSeeds): Record<Role, string> {
+  const { bg, surface, text, accent, positive, negative, warning } = seeds;
+  return {
+    bg,
+    surface,
+    text,
+    muted: seeds.muted,
+    accent,
+    positive,
+    negative,
+    warning,
+    raised: mixColors(surface, text, 0.05),
+    border: mixColors(surface, text, 0.1),
+    faint: mixColors(surface, text, 0.35),
+    accentText: accentTextFor(accent),
+    negativeTint: mixColors(surface, negative, 0.14),
+    positiveTint: mixColors(surface, positive, 0.14),
+    warningTint: mixColors(surface, warning, 0.14),
+    accentTint: mixColors(surface, accent, 0.14),
+    accentHover: mixColors(accent, text, 0.15),
+    hover: mixColors(surface, text, 0.08),
+    selected: mixColors(surface, accent, 0.2),
+    link: accent,
+    linkLight: mixColors(accent, text, 0.3),
+    shadow: '#000000',
+    overlay: '#00000080',
+    transparent: 'transparent',
+    chart1: accent,
+    chart2: positive,
+    chart3: negative,
+    chart4: warning,
+    chart5: rotateHue(accent, 60),
+    chart6: rotateHue(accent, 120),
+    chart7: rotateHue(accent, 180),
+    chart8: rotateHue(accent, 240),
+    chart9: rotateHue(accent, 300),
+  };
+}
+
+export const THEME_FONT_FAMILIES: Record<ThemeLayout['font'], string> = {
+  inter: 'Inter Variable, Inter, sans-serif',
+  system: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+};
+
+export function generateThemeCss({
+  seeds,
+  layout,
+}: {
+  base: 'light' | 'dark';
+  seeds: ThemeSeeds;
+  layout: ThemeLayout;
+}): string {
+  const palette = buildPalette(seeds);
+  const lines = (Object.keys(TOKEN_ROLES) as ThemeColorKey[]).map(
+    key => `  --color-${key}: ${palette[TOKEN_ROLES[key]]};`,
+  );
+  const radius = Math.max(0, Math.min(12, Math.round(layout.radius)));
+  const upper = layout.headers === 'uppercase';
+  lines.push(
+    `  --radius: ${radius}px;`,
+    `  --radius-sm: ${Math.round(radius / 2)}px;`,
+    `  --shadow-card: ${layout.cards === 'shadow' ? '0 1px 3px #00000040' : 'none'};`,
+    `  --border-card: ${layout.cards === 'flat' ? 'none' : '1px solid var(--color-tableBorder)'};`,
+    `  --table-header-transform: ${upper ? 'uppercase' : 'none'};`,
+    `  --table-header-size: ${upper ? '10.5px' : '12px'};`,
+    `  --table-header-tracking: ${upper ? '0.07em' : '0'};`,
+    `  --font-family: ${THEME_FONT_FAMILIES[layout.font]};`,
+  );
+  return `:root {\n${lines.join('\n')}\n}\n`;
+}
+
+export function parseSavedCustomThemes(
+  json: string | undefined,
+): SavedCustomTheme[] {
+  if (!json) return [];
+  try {
+    const parsed = JSON.parse(json);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      item =>
+        item &&
+        typeof item.id === 'string' &&
+        typeof item.name === 'string' &&
+        (item.mode === 'light' || item.mode === 'dark') &&
+        typeof item.cssContent === 'string' &&
+        item.seeds &&
+        item.layout,
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function serializeSavedCustomThemes(themes: SavedCustomTheme[]): string {
+  return JSON.stringify(themes);
 }

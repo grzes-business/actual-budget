@@ -130,6 +130,9 @@ async function saveGlobalPrefs(prefs: GlobalPrefs) {
   if (prefs.customCssOverride !== undefined) {
     await asyncStorage.setItem('custom-css-override', prefs.customCssOverride);
   }
+  if (prefs.savedCustomThemes !== undefined) {
+    await asyncStorage.setItem('saved-custom-themes', prefs.savedCustomThemes);
+  }
   if (prefs.serverSelfSignedCert !== undefined) {
     await asyncStorage.setItem(
       'server-self-signed-cert',
@@ -168,6 +171,7 @@ async function loadGlobalPrefs(): Promise<GlobalPrefs> {
     'installed-custom-theme': installedCustomLightTheme,
     'installed-custom-dark-theme': installedCustomDarkTheme,
     'custom-css-override': customCssOverride,
+    'saved-custom-themes': savedCustomThemes,
     'server-self-signed-cert': serverSelfSignedCert,
     syncServerConfig,
     notifyWhenUpdateIsAvailable,
@@ -186,6 +190,7 @@ async function loadGlobalPrefs(): Promise<GlobalPrefs> {
     'installed-custom-theme',
     'installed-custom-dark-theme',
     'custom-css-override',
+    'saved-custom-themes',
     'server-self-signed-cert',
     'syncServerConfig',
     'notifyWhenUpdateIsAvailable',
@@ -221,6 +226,7 @@ async function loadGlobalPrefs(): Promise<GlobalPrefs> {
     installedCustomLightTheme: installedCustomLightTheme || undefined,
     installedCustomDarkTheme: installedCustomDarkTheme || undefined,
     customCssOverride: customCssOverride || undefined,
+    savedCustomThemes: savedCustomThemes || undefined,
     serverSelfSignedCert: serverSelfSignedCert || undefined,
     syncServerConfig: syncServerConfig || undefined,
     notifyWhenUpdateIsAvailable:

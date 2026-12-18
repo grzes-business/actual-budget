@@ -14,9 +14,11 @@ import {
 } from '#style';
 import {
   parseInstalledTheme,
+  parseSavedCustomThemes,
   serializeInstalledTheme,
+  serializeSavedCustomThemes,
 } from '#style/customThemes';
-import type { InstalledTheme } from '#style/customThemes';
+import type { InstalledTheme, SavedCustomTheme } from '#style/customThemes';
 import { getThemePreviewVariables, useThemePreview } from '#style/themePreview';
 import type { ThemePreview } from '#style/themePreview';
 
@@ -49,9 +51,11 @@ function customChoice(custom: InstalledTheme | null, mode: Mode): Choice[] {
 export function ThemePicker({
   onInstall,
   onNewTheme,
+  onEditTheme,
 }: {
   onInstall: (mode: Mode) => void;
   onNewTheme: (mode: Mode) => void;
+  onEditTheme?: (theme: SavedCustomTheme) => void;
 }) {
   const { t } = useTranslation();
   const [appearance, setAppearance] = useTheme();
@@ -59,6 +63,8 @@ export function ThemePicker({
   const [dark, setDark] = usePreferredDarkTheme();
   const [lightJson, setLightJson] = useGlobalPref('installedCustomLightTheme');
   const [darkJson, setDarkJson] = useGlobalPref('installedCustomDarkTheme');
+  const [savedJson, setSavedJson] = useGlobalPref('savedCustomThemes');
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [systemDark, setSystemDark] = useState(
     () =>
@@ -75,10 +81,28 @@ export function ThemePicker({
   const { previewTheme, clearPreview } = useThemePreview();
   const lightCustom = parseInstalledTheme(lightJson);
   const darkCustom = parseInstalledTheme(darkJson);
+  const savedThemes = parseSavedCustomThemes(savedJson);
+  const savedIds = new Set(savedThemes.map(item => item.id));
   const choices = [
     ...builtIns,
-    ...customChoice(lightCustom, 'light'),
-    ...customChoice(darkCustom, 'dark'),
+    ...savedThemes.flatMap(item =>
+      customChoice(
+        {
+          id: item.id,
+          name: item.name,
+          repo: `local/${item.id}`,
+          cssContent: item.cssContent,
+          baseTheme: item.mode,
+        },
+        item.mode,
+      ),
+    ),
+    ...(lightCustom && !savedIds.has(lightCustom.id)
+      ? customChoice(lightCustom, 'light')
+      : []),
+    ...(darkCustom && !savedIds.has(darkCustom.id)
+      ? customChoice(darkCustom, 'dark')
+      : []),
   ];
   const filtered = choices.filter(
     choice =>
@@ -128,6 +152,30 @@ export function ThemePicker({
     } else {
       setDarkJson(serializeInstalledTheme(choice.custom ?? null));
       if (!choice.custom) setDark(choice.base as DarkTheme);
+    }
+  }
+
+  function duplicateSaved(saved: SavedCustomTheme) {
+    const id = `custom-${Date.now().toString(36)}`;
+    setSavedJson(
+      serializeSavedCustomThemes([
+        ...parseSavedCustomThemes(savedJson),
+        { ...saved, id, name: t('{{name}} copy', { name: saved.name }) },
+      ]),
+    );
+  }
+
+  function deleteSaved(saved: SavedCustomTheme) {
+    setSavedJson(
+      serializeSavedCustomThemes(
+        parseSavedCustomThemes(savedJson).filter(item => item.id !== saved.id),
+      ),
+    );
+    const slotCustom = saved.mode === 'light' ? lightCustom : darkCustom;
+    if (slotCustom?.id === saved.id) {
+      (saved.mode === 'light' ? setLightJson : setDarkJson)(
+        serializeInstalledTheme(null),
+      );
     }
   }
 
@@ -340,6 +388,74 @@ export function ThemePicker({
           + <Trans>New theme</Trans>
         </button>
       </div>
+      {filter === 'yours' && (
+        <ul
+          aria-label={t('Saved themes')}
+          style={{ listStyle: 'none', padding: 0, margin: '12px 0' }}
+        >
+          {parseSavedCustomThemes(savedJson).map(saved => (
+            <li
+              key={saved.id}
+              style={{
+                display: 'flex',
+                gap: 8,
+                alignItems: 'center',
+                padding: '4px 0',
+              }}
+            >
+              <span style={{ flex: 1 }}>{saved.name}</span>
+              {confirmDelete === saved.id ? (
+                <>
+                  <span>
+                    <Trans>Delete this theme?</Trans>
+                  </span>
+                  <button
+                    type="button"
+                    style={{ ...buttonStyle, padding: '4px 8px' }}
+                    onClick={() => {
+                      deleteSaved(saved);
+                      setConfirmDelete(null);
+                    }}
+                  >
+                    <Trans>Confirm delete</Trans>
+                  </button>
+                  <button
+                    type="button"
+                    style={{ ...buttonStyle, padding: '4px 8px' }}
+                    onClick={() => setConfirmDelete(null)}
+                  >
+                    <Trans>Cancel</Trans>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    style={{ ...buttonStyle, padding: '4px 8px' }}
+                    onClick={() => onEditTheme?.(saved)}
+                  >
+                    <Trans>Edit</Trans>
+                  </button>
+                  <button
+                    type="button"
+                    style={{ ...buttonStyle, padding: '4px 8px' }}
+                    onClick={() => duplicateSaved(saved)}
+                  >
+                    <Trans>Duplicate</Trans>
+                  </button>
+                  <button
+                    type="button"
+                    style={{ ...buttonStyle, padding: '4px 8px' }}
+                    onClick={() => setConfirmDelete(saved.id)}
+                  >
+                    <Trans>Delete</Trans>
+                  </button>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
       <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
         <button
           type="button"
