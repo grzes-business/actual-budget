@@ -1,18 +1,14 @@
-import React, { useRef } from 'react';
-import type { RefObject } from 'react';
-import { useTranslation } from 'react-i18next';
+import type { ReactNode } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgArrowButtonRight1 } from '@actual-app/components/icons/v2';
 import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
+import { layout, theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import { q } from '@actual-app/core/shared/query';
 import type { Query } from '@actual-app/core/shared/query';
 import { getScheduledAmount } from '@actual-app/core/shared/schedules';
 import { isPreviewId } from '@actual-app/core/shared/transactions';
 import type { AccountEntity } from '@actual-app/core/types/models';
-import { useHover } from 'usehooks-ts';
 
 import { FinancialText } from '#components/FinancialText';
 import { PrivacyFilter } from '#components/PrivacyFilter';
@@ -38,7 +34,7 @@ function DetailedBalance({
   return (
     <Text
       style={{
-        borderRadius: 4,
+        borderRadius: layout.radiusSm,
         padding: '4px 6px',
         color: theme.pillText,
         backgroundColor: theme.pillBackground,
@@ -147,13 +143,11 @@ function FilteredBalance({ filteredAmount }: FilteredBalanceProps) {
   );
 }
 
-type MoreBalancesProps = {
+type ClearedBalancesProps = {
   balanceQuery: { name: `balance-query-${string}`; query: Query };
 };
 
-function MoreBalances({ balanceQuery }: MoreBalancesProps) {
-  const { t } = useTranslation();
-
+function ClearedBalances({ balanceQuery }: ClearedBalancesProps) {
   const cleared = useSheetValue<'balance', `balance-query-${string}-cleared`>({
     name: (balanceQuery.name + '-cleared') as `balance-query-${string}-cleared`,
     query: balanceQuery.query.filter({ cleared: true }),
@@ -168,17 +162,35 @@ function MoreBalances({ balanceQuery }: MoreBalancesProps) {
   });
 
   return (
-    <>
-      <DetailedBalance name={t('Cleared total:')} balance={cleared ?? 0} />
-      <DetailedBalance name={t('Uncleared total:')} balance={uncleared ?? 0} />
-    </>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: '4px 16px' }}>
+      <BalanceTotal balance={cleared} label={<Trans>Cleared</Trans>} />
+      <BalanceTotal balance={uncleared} label={<Trans>Uncleared</Trans>} />
+    </View>
+  );
+}
+
+function BalanceTotal({
+  balance,
+  label,
+}: {
+  balance: number | null;
+  label: ReactNode;
+}) {
+  const format = useFormat();
+  return (
+    <Text style={{ fontSize: 12, color: theme.pageTextLight }}>
+      {label}{' '}
+      <PrivacyFilter>
+        <FinancialText style={{ color: theme.pageText }}>
+          {format(balance ?? 0, 'financial')}
+        </FinancialText>
+      </PrivacyFilter>
+    </Text>
   );
 }
 
 type BalancesProps = {
   balanceQuery: { name: `balance-query-${string}`; query: Query };
-  showExtraBalances: boolean;
-  onToggleExtraBalances: () => void;
   account?: AccountEntity;
   isFiltered: boolean;
   filteredAmount?: number | null;
@@ -186,15 +198,11 @@ type BalancesProps = {
 
 export function Balances({
   balanceQuery,
-  showExtraBalances,
-  onToggleExtraBalances,
   account,
   isFiltered,
   filteredAmount,
 }: BalancesProps) {
   const selectedItems = useSelectedItems();
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const isButtonHovered = useHover(buttonRef as RefObject<HTMLButtonElement>);
 
   return (
     <View
@@ -202,21 +210,10 @@ export function Balances({
         flexDirection: 'row',
         flexWrap: 'wrap',
         alignItems: 'center',
-        marginTop: -5,
-        marginLeft: -5,
-        gap: 10,
+        gap: '4px 24px',
       }}
     >
-      <Button
-        ref={buttonRef}
-        data-testid="account-balance"
-        variant="bare"
-        onPress={onToggleExtraBalances}
-        style={{
-          paddingTop: 1,
-          paddingBottom: 1,
-        }}
-      >
+      <View data-testid="account-balance">
         <CellValue
           binding={
             { ...balanceQuery, value: 0 } as Binding<
@@ -231,34 +228,15 @@ export function Balances({
               {...props}
               style={{
                 fontSize: 22,
-                fontWeight: 400,
-                color:
-                  props.value < 0
-                    ? theme.numberNegative
-                    : props.value > 0
-                      ? theme.numberPositive
-                      : theme.pageTextSubdued,
+                fontWeight: 500,
+                color: theme.pageText,
               }}
             />
           )}
         </CellValue>
+      </View>
 
-        <SvgArrowButtonRight1
-          style={{
-            width: 10,
-            height: 10,
-            marginLeft: 10,
-            color: theme.pillText,
-            transform: showExtraBalances ? 'rotateZ(180deg)' : 'rotateZ(0)',
-            opacity:
-              isButtonHovered || selectedItems.size > 0 || showExtraBalances
-                ? 1
-                : 0,
-          }}
-        />
-      </Button>
-
-      {showExtraBalances && <MoreBalances balanceQuery={balanceQuery} />}
+      <ClearedBalances key={balanceQuery.name} balanceQuery={balanceQuery} />
 
       {selectedItems.size > 0 && (
         <SelectedBalance selectedItems={selectedItems} account={account} />

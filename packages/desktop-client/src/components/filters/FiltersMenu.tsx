@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { FocusScope } from 'react-aria';
 import { Form } from 'react-aria-components';
 import { useHotkeys } from 'react-hotkeys-hook';
@@ -571,8 +571,9 @@ function ConfigureField<T extends RuleConditionEntity>({
  */
 type FilterButtonProps<T extends RuleConditionEntity> = {
   onApply: (cond: T) => void;
-  compact: boolean;
-  hover: boolean;
+  compact?: boolean;
+  hover?: boolean;
+  renderTrigger?: (onPress: () => void) => ReactNode;
   /** Fields hidden from the picker unless allowed by `include`. */
   exclude?: string[];
   /** If both are provided, `include` acts as the allowlist before `exclude` is applied. */
@@ -602,8 +603,9 @@ function shouldShowFilterField(
  */
 export function FilterButton<T extends RuleConditionEntity>({
   onApply,
-  compact,
-  hover,
+  compact = false,
+  hover = false,
+  renderTrigger,
   exclude,
   include,
 }: FilterButtonProps<T>) {
@@ -751,7 +753,9 @@ export function FilterButton<T extends RuleConditionEntity>({
             isDisabled: !hover,
           }}
         >
-          {compact ? (
+          {renderTrigger ? (
+            renderTrigger(() => dispatch({ type: 'select-field' }))
+          ) : compact ? (
             <CompactFiltersButton
               onPress={() => dispatch({ type: 'select-field' })}
             />

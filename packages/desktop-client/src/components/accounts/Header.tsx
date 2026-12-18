@@ -6,14 +6,10 @@ import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
 import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
-import {
-  SvgAdd,
-  SvgDotsHorizontalTriple,
-} from '@actual-app/components/icons/v1';
+import { SvgDotsHorizontalTriple } from '@actual-app/components/icons/v1';
 import {
   SvgArrowsExpand3,
   SvgArrowsShrink3,
-  SvgDownloadThickBottom,
   SvgLockClosed,
   SvgPencil1,
 } from '@actual-app/components/icons/v2';
@@ -23,6 +19,7 @@ import { Menu } from '@actual-app/components/menu';
 import { Popover } from '@actual-app/components/popover';
 import { SpaceBetween } from '@actual-app/components/space-between';
 import { styles } from '@actual-app/components/styles';
+import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
@@ -38,7 +35,6 @@ import { format as formatDate } from 'date-fns';
 import { isAccountFailedSync } from '#accounts/syncStatus';
 import { AnimatedRefresh } from '#components/AnimatedRefresh';
 import { Search } from '#components/common/Search';
-import { FilterButton } from '#components/filters/FiltersMenu';
 import { FiltersStack } from '#components/filters/FiltersStack';
 import type { SavedFilter } from '#components/filters/SavedFilterMenuButton';
 import { NotesButton } from '#components/NotesButton';
@@ -52,6 +48,7 @@ import { useSyncedPref } from '#hooks/useSyncedPref';
 import { useSyncServerStatus } from '#hooks/useSyncServerStatus';
 
 import type { TableRef } from './Account';
+import { AccountQuickFilters } from './AccountQuickFilters';
 import { Balances } from './Balance';
 import { BalanceHistoryGraph } from './BalanceHistoryGraph';
 import { ReconcileMenu, ReconcilingMessage } from './Reconcile';
@@ -68,7 +65,6 @@ type AccountHeaderProps = {
   accountsSyncing: string[];
   accounts: AccountEntity[];
   transactions: TransactionEntity[];
-  showExtraBalances: boolean;
   showReconciled: boolean;
   showEmptyMessage: boolean;
   balanceQuery: ComponentProps<typeof ReconcilingMessage>['balanceQuery'];
@@ -88,9 +84,6 @@ type AccountHeaderProps = {
   onCreateReconciliationTransaction: ComponentProps<
     typeof ReconcilingMessage
   >['onCreateTransaction'];
-  onToggleExtraBalances: ComponentProps<
-    typeof Balances
-  >['onToggleExtraBalances'];
   onSaveName: AccountNameFieldProps['onSaveName'];
   saveNameError: AccountNameFieldProps['saveNameError'];
   onSync: () => void;
@@ -140,7 +133,6 @@ export function AccountHeader({
   accountsSyncing,
   accounts,
   transactions,
-  showExtraBalances,
   showReconciled,
   showEmptyMessage,
   balanceQuery,
@@ -156,7 +148,6 @@ export function AccountHeader({
   onShowTransactions,
   onDoneReconciling,
   onCreateReconciliationTransaction,
-  onToggleExtraBalances,
   onSaveName,
   saveNameError,
   onSync,
@@ -272,112 +263,141 @@ export function AccountHeader({
 
   return (
     <>
-      <View style={{ ...styles.pageContent, paddingBottom: 10, flexShrink: 0 }}>
+      <View
+        style={{
+          ...styles.pageContent,
+          paddingBottom: 10,
+          flexShrink: 0,
+          gap: 10,
+        }}
+      >
         <View
           style={{
-            flexDirection: 'column',
-            marginTop: 2,
+            flexDirection: 'row',
+            alignItems: 'flex-end',
+            flexWrap: 'wrap',
             justifyContent: 'space-between',
-            gap: 10,
+            gap: '8px 16px',
           }}
         >
-          <View
-            style={{
-              flexGrow: 1,
-              alignItems: 'flex-start',
-              gap: 10,
-            }}
-          >
+          <View style={{ gap: 2 }}>
+            {account && (
+              <Text
+                style={{
+                  color: theme.pageTextLight,
+                  fontSize: 11,
+                  letterSpacing: '0.07em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                {account.offbudget ? (
+                  <Trans>Off budget</Trans>
+                ) : (
+                  <Trans>On budget</Trans>
+                )}
+              </Text>
+            )}
             <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: 3,
+                flexWrap: 'wrap',
+                gap: '4px 12px',
               }}
             >
-              {!!account?.bank && (
-                <AccountSyncSidebar
+              <View
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}
+              >
+                {!!account?.bank && (
+                  <AccountSyncSidebar
+                    account={account}
+                    accountsSyncing={accountsSyncing}
+                  />
+                )}
+                <AccountNameField
                   account={account}
-                  accountsSyncing={accountsSyncing}
+                  accountName={accountName}
+                  isNameEditable={isNameEditable}
+                  saveNameError={saveNameError}
+                  onSaveName={onSaveName}
                 />
-              )}
-              <AccountNameField
+              </View>
+              <Balances
+                balanceQuery={balanceQuery}
                 account={account}
-                accountName={accountName}
-                isNameEditable={isNameEditable}
-                saveNameError={saveNameError}
-                onSaveName={onSaveName}
+                isFiltered={isFiltered}
+                filteredAmount={filteredAmount}
               />
             </View>
-
-            <Balances
-              balanceQuery={balanceQuery}
-              showExtraBalances={showExtraBalances}
-              onToggleExtraBalances={onToggleExtraBalances}
-              account={account}
-              isFiltered={isFiltered}
-              filteredAmount={filteredAmount}
-            />
           </View>
 
-          <BalanceHistoryGraph
-            ref={graphRef}
-            accountId={accountId}
+          <View
             style={{
-              height: 'calc(5vh + 5vw)',
-              margin: 0,
-              display: showNetWorthChart ? 'flex' : 'none',
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              gap: 6,
+              marginLeft: 'auto',
             }}
-          />
-        </View>
-        <SpaceBetween gap={10} style={{ marginTop: 12 }}>
-          {canSync && (
-            <Button
-              variant="bare"
-              onPress={onSync}
-              isDisabled={isServerOffline}
-            >
-              <AnimatedRefresh
-                width={13}
-                height={13}
-                animating={
-                  account
-                    ? accountsSyncing.includes(account.id)
-                    : accountsSyncing.length > 0
-                }
-              />{' '}
-              {isServerOffline ? t('Bank Sync Offline') : t('Bank Sync')}
-            </Button>
-          )}
-
-          {account && !account.closed && (
-            <Button variant="bare" onPress={onImport}>
-              <SvgDownloadThickBottom
-                width={13}
-                height={13}
-                style={{ marginRight: 4 }}
-              />{' '}
-              <Trans>Import</Trans>
-            </Button>
-          )}
-
-          {!showEmptyMessage && (
-            <Button variant="bare" onPress={onAddTransaction}>
-              <SvgAdd width={10} height={10} style={{ marginRight: 3 }} />
-              <Trans>Add New</Trans>
-            </Button>
-          )}
-          <View style={{ flexShrink: 0 }}>
-            {/* @ts-expect-error fix me */}
-            <FilterButton onApply={onApplyFilter} />
+          >
+            {account && !account.closed && (
+              <Button size="small" onPress={onImport}>
+                <Trans>Import</Trans>
+              </Button>
+            )}
+            {canSync && (
+              <Button
+                size="small"
+                onPress={onSync}
+                isDisabled={isServerOffline}
+              >
+                <AnimatedRefresh
+                  width={13}
+                  height={13}
+                  animating={
+                    account
+                      ? accountsSyncing.includes(account.id)
+                      : accountsSyncing.length > 0
+                  }
+                />{' '}
+                {isServerOffline ? t('Bank Sync Offline') : t('Bank Sync')}
+              </Button>
+            )}
+            {!showEmptyMessage && (
+              <Button variant="primary" size="small" onPress={onAddTransaction}>
+                <Trans>Add transaction</Trans>
+              </Button>
+            )}
           </View>
-          <View style={{ flex: 1 }} />
+        </View>
 
+        <BalanceHistoryGraph
+          ref={graphRef}
+          accountId={accountId}
+          style={{
+            height: 'calc(5vh + 5vw)',
+            margin: 0,
+            display: showNetWorthChart ? 'flex' : 'none',
+          }}
+        />
+
+        <SpaceBetween gap={6} style={{ flexWrap: 'wrap' }}>
+          <AccountQuickFilters
+            key={accountId}
+            accountId={accountId}
+            showUncategorized={!account?.offbudget && accountId !== 'offbudget'}
+            showReconciled={showReconciled}
+            conditions={filterConditions}
+            onApply={onApplyFilter}
+            onClear={onClearFilters}
+            onDelete={onDeleteFilter}
+          />
+          <View style={{ flex: 1 }} />
           <Search
             placeholder={t('Search')}
             value={search}
             onChange={onSearch}
             ref={searchInput}
+            style={{ borderColor: theme.tableBorder }}
           />
           {workingHard ? (
             <View>
@@ -642,7 +662,7 @@ function AccountNameField({
               onUpdate={handleSave}
               onEscape={() => setEditingName(false)}
               style={{
-                fontSize: 25,
+                fontSize: 20,
                 fontWeight: 500,
                 marginTop: -3,
                 marginBottom: -4,
@@ -668,16 +688,15 @@ function AccountNameField({
               opacity: 0,
               transition: 'opacity .25s',
             },
-            '&:hover .hover-visible': {
+            '&:hover .hover-visible, &:focus-within .hover-visible': {
               opacity: 1,
             },
           }}
         >
           <View
             style={{
-              fontSize: 25,
-              fontWeight: 500,
-              marginRight: 5,
+              fontSize: 20,
+              fontWeight: 600,
               marginBottom: -1,
             }}
             data-testid="account-name"
@@ -687,7 +706,7 @@ function AccountNameField({
               : accountName}
           </View>
 
-          <View style={{ flexDirection: 'row', width: 50 }}>
+          <View style={{ flexDirection: 'row' }}>
             {isNameEditable && account && (
               <NotesButton
                 id={`account-${account.id}`}
