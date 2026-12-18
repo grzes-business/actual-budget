@@ -44,6 +44,7 @@ type ThemeInstallerProps = {
   onInstall: (theme: InstalledTheme) => void;
   onClose: () => void;
   installedTheme?: InstalledTheme | null;
+  initialCss?: string;
   mode?: 'light' | 'dark';
 };
 
@@ -51,6 +52,7 @@ export function ThemeInstaller({
   onInstall,
   onClose,
   installedTheme,
+  initialCss,
   mode,
 }: ThemeInstallerProps) {
   const { t } = useTranslation();
@@ -61,7 +63,9 @@ export function ThemeInstaller({
   const [erroringTheme, setErroringTheme] = useState<CatalogTheme | null>(null);
   // Mount-only: pref changes while the installer is open should not clobber
   // in-progress edits to the textarea.
-  const [pastedCss, setPastedCss] = useState(customCssOverride || '');
+  const [pastedCss, setPastedCss] = useState(
+    initialCss ?? (customCssOverride || ''),
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

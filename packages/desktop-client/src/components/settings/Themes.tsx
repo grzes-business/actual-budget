@@ -29,7 +29,7 @@ import {
   parseInstalledTheme,
   serializeInstalledTheme,
 } from '#style/customThemes';
-import type { InstalledTheme } from '#style/customThemes';
+import type { InstalledTheme, SavedCustomTheme } from '#style/customThemes';
 
 import { SettingsGroup } from './SettingsGroup';
 import { SettingsRow } from './SettingsRow';
@@ -45,6 +45,7 @@ type InstallerState = {
   slot: 'light' | 'dark';
   catalogMode?: 'light' | 'dark';
   switchThemeOnSuccess?: Theme;
+  initialCss?: string;
 } | null;
 
 export function ThemeSettings() {
@@ -55,6 +56,9 @@ export function ThemeSettings() {
   const [darkTheme, switchDarkTheme] = usePreferredDarkTheme();
   const [showInstaller, setShowInstaller] = useState<InstallerState>(null);
   const [creatorMode, setCreatorMode] = useState<'light' | 'dark' | null>(null);
+  const [editingTheme, setEditingTheme] = useState<
+    SavedCustomTheme | undefined
+  >();
   const showInstallerRef = useRef<InstallerState>(null);
   showInstallerRef.current = showInstaller;
 
@@ -240,6 +244,7 @@ export function ThemeSettings() {
                 : installedCustomLightTheme
             }
             mode={showInstaller.catalogMode}
+            initialCss={showInstaller.initialCss}
           />
         </View>
       </SettingsGroup>
@@ -256,16 +261,38 @@ export function ThemeSettings() {
           </Trans>
         }
       >
-        {creatorMode && (
-          <ThemeCreatorPanel
-            mode={creatorMode}
-            onClose={() => setCreatorMode(null)}
-          />
-        )}
-        <ThemePicker
-          onInstall={slot => setShowInstaller({ slot, catalogMode: slot })}
-          onNewTheme={setCreatorMode}
-        />
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <ThemePicker
+              onInstall={slot => setShowInstaller({ slot, catalogMode: slot })}
+              onNewTheme={mode => {
+                setEditingTheme(undefined);
+                setCreatorMode(mode);
+              }}
+              onEditTheme={saved => {
+                setEditingTheme(saved);
+                setCreatorMode(saved.mode);
+              }}
+            />
+          </View>
+          {creatorMode && (
+            <ThemeCreatorPanel
+              mode={creatorMode}
+              editing={editingTheme}
+              key={editingTheme?.id ?? 'new'}
+              onClose={() => {
+                setCreatorMode(null);
+                setEditingTheme(undefined);
+              }}
+              onEditTokens={css => {
+                const slot = editingTheme?.mode ?? creatorMode;
+                setCreatorMode(null);
+                setEditingTheme(undefined);
+                setShowInstaller({ slot, initialCss: css });
+              }}
+            />
+          )}
+        </View>
         {hasCustomCssOverride && (
           <SettingsRow
             title={t('Custom CSS is active')}

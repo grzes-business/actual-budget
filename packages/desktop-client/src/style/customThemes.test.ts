@@ -2062,3 +2062,31 @@ describe('built-in theme text contrast', () => {
     }
   });
 });
+
+describe('generateThemeCss', () => {
+  it('has a role for every theme color key', async () => {
+    const { theme } = await import('@actual-app/components/theme');
+    const { TOKEN_ROLES } = await import('./customThemes');
+    const missing = Object.keys(theme).filter(key => !(key in TOKEN_ROLES));
+    expect(missing).toEqual([]);
+  });
+
+  it('generates CSS that passes validateThemeCss for both bases', async () => {
+    const {
+      generateThemeCss,
+      validateThemeCss,
+      DEFAULT_SEEDS,
+      DEFAULT_LAYOUT,
+    } = await import('./customThemes');
+    for (const base of ['light', 'dark'] as const) {
+      for (const cards of ['hairline', 'shadow', 'flat'] as const) {
+        const css = generateThemeCss({
+          base,
+          seeds: DEFAULT_SEEDS[base],
+          layout: { ...DEFAULT_LAYOUT, cards, font: 'system' },
+        });
+        expect(() => validateThemeCss(css)).not.toThrow();
+      }
+    }
+  });
+});
