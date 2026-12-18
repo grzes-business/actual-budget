@@ -11,6 +11,7 @@ import {
 import { SvgHelp, SvgNotesPaperText } from '@actual-app/components/icons/v2';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
+import { layout, theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
 import { Command } from 'cmdk';
@@ -24,6 +25,8 @@ import { useModalState } from '#hooks/useModalState';
 import { useNavigate } from '#hooks/useNavigate';
 import { useReports } from '#hooks/useReports';
 import { useSidebarMenu } from '#hooks/useSidebarMenu';
+import { useThemeChoices } from '#hooks/useThemeChoices';
+import type { ThemeChoice } from '#hooks/useThemeChoices';
 import type { Binding, SheetFields, SheetNames } from '#spreadsheet';
 import {
   accountBalance,
@@ -31,12 +34,16 @@ import {
   offBudgetAccountBalance,
   onBudgetAccountBalance,
 } from '#spreadsheet/bindings';
+import { useTheme } from '#style';
+import { getThemePreviewVariables, useThemePreview } from '#style/themePreview';
 
 import { CellValue, CellValueText } from './spreadsheet/CellValue';
 import { useTour } from './tour/TourProvider';
 
 type SearchableItem = {
   id: string;
+  /** Overrides the cmdk value (defaults to `name`) */
+  value?: string;
   /** The name to display and use for searching */
   name: string;
   /**
@@ -61,6 +68,61 @@ const OPEN_COMMAND_BAR = 'actual:open-command-bar';
 
 export function openCommandBar() {
   document.dispatchEvent(new Event(OPEN_COMMAND_BAR));
+}
+
+const THEME_VALUE_PREFIX = 'theme:';
+
+function ThemeRow({
+  choice,
+  label,
+  meta,
+}: {
+  choice: ThemeChoice;
+  label: string;
+  meta: string;
+}) {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flex: 1,
+      }}
+    >
+      <Text>{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <span
+          aria-hidden="true"
+          style={{
+            ...getThemePreviewVariables(choice),
+            display: 'flex',
+            gap: 2,
+          }}
+        >
+          {[
+            theme.pageBackground,
+            theme.tableBackground,
+            theme.buttonPrimaryBackground,
+          ].map((color, index) => (
+            <span
+              key={index}
+              style={{
+                width: 12,
+                height: 12,
+                background: color,
+                border: `1px solid ${theme.tableBorder}`,
+                borderRadius: layout.radiusSm,
+              }}
+            />
+          ))}
+        </span>
+        <Text style={{ color: theme.pageTextSubdued, fontSize: 11 }}>
+          {meta}
+        </Text>
+      </View>
+    </View>
+  );
 }
 
 function BalanceRow<
@@ -103,6 +165,24 @@ export function CommandBar() {
   const [budgetName] = useMetadataPref('budgetName');
   const { modalStack } = useModalState();
   const { startTour } = useTour();
+  const [highlighted, setHighlighted] = useState('');
+  const [, setAppearance] = useTheme();
+  const { choices: themeChoices, isSelected, selectChoice } = useThemeChoices();
+  const { previewTheme, clearPreview } = useThemePreview();
+
+  function handleOpenChange(next: boolean) {
+    if (!next) clearPreview();
+    setOpen(next);
+  }
+
+  function handleHighlight(value: string) {
+    setHighlighted(value);
+    const choice = value.startsWith(THEME_VALUE_PREFIX)
+      ? themeChoices.find(c => `${THEME_VALUE_PREFIX}${c.id}` === value)
+      : undefined;
+    if (choice) previewTheme(choice);
+    else clearPreview();
+  }
 
   const { availableItems: menuItems } = useSidebarMenu();
   const menuItemDetails = useSidebarMenuItemDetails();
@@ -134,7 +214,10 @@ export function CommandBar() {
 
   useEffect(() => {
     // Reset search when closing
-    if (!open) setSearch('');
+    if (!open) {
+      setSearch('');
+      setHighlighted('');
+    }
   }, [open]);
 
   const { data: allAccounts = [] } = useAccounts();
@@ -241,6 +324,47 @@ export function CommandBar() {
       onSelect: ({ id }) => handleNavigate(`/reports/custom/${id}`),
     },
     {
+      key: 'appearance',
+      heading: t('Appearance'),
+      items: [
+        { id: 'light', name: t('Switch to Light'), Icon: SvgCog },
+        { id: 'dark', name: t('Switch to Dark'), Icon: SvgCog },
+        { id: 'auto', name: t('Switch to System'), Icon: SvgCog },
+      ],
+      onSelect: ({ id }) => {
+        clearPreview();
+        setOpen(false);
+        if (id === 'light' || id === 'dark' || id === 'auto') {
+          setAppearance(id);
+        }
+      },
+    },
+    {
+      key: 'themes',
+      heading: t('Theme'),
+      items: themeChoices.map(choice => {
+        const mode = choice.mode === 'light' ? t('light') : t('dark');
+        const meta = isSelected(choice)
+          ? t('{{mode}} · in use', { mode })
+          : choice.custom
+            ? t('yours · {{mode}}', { mode })
+            : mode;
+        return {
+          id: choice.id,
+          value: `${THEME_VALUE_PREFIX}${choice.id}`,
+          name: choice.name,
+          content: <ThemeRow choice={choice} label={choice.name} meta={meta} />,
+          Icon: SvgCog,
+        };
+      }),
+      onSelect: ({ id }) => {
+        const choice = themeChoices.find(c => c.id === id);
+        clearPreview();
+        setOpen(false);
+        if (choice) selectChoice(choice);
+      },
+    },
+    {
       key: 'help',
       heading: t('Help'),
       items: [
@@ -270,7 +394,9 @@ export function CommandBar() {
     <Command.Dialog
       vimBindings
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
+      value={highlighted}
+      onValueChange={handleHighlight}
       label={t('Command Bar')}
       aria-label={t('Command Bar')}
       shouldFilter={false}
@@ -340,11 +466,11 @@ export function CommandBar() {
                   },
                 })}
               >
-                {section.items.map(({ id, name, Icon, content }) => (
+                {section.items.map(({ id, name, value, Icon, content }) => (
                   <Command.Item
                     key={id}
                     onSelect={() => section.onSelect({ id })}
-                    value={name}
+                    value={value ?? name}
                     className={css({
                       padding: '8px 16px',
                       cursor: 'pointer',
