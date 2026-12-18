@@ -1,4 +1,4 @@
-import { Trans } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
 import { theme } from '@actual-app/components/theme';
@@ -11,10 +11,11 @@ export type ThemeCreatorPanelProps = {
 };
 
 export function ThemeCreatorPanel({ mode, onClose }: ThemeCreatorPanelProps) {
+  const { t } = useTranslation();
   return (
     <View
       role="region"
-      aria-label={t("Theme creator")}
+      aria-label={t('Theme creator')}
       data-mode={mode}
       style={{
         padding: spacing.lg,
