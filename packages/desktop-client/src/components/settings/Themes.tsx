@@ -70,22 +70,30 @@ export function ThemeSettings() {
   );
   const installedCustomDarkTheme = parseInstalledTheme(installedDarkThemeJson);
 
+  const activeSlot = ['dark', 'midnight', 'graphite'].includes(theme)
+    ? 'dark'
+    : 'light';
+  const activeCustomTheme =
+    activeSlot === 'dark'
+      ? installedCustomDarkTheme
+      : installedCustomLightTheme;
+
   const buildOptions = useCallback(() => {
     const options: Array<readonly [string, string] | typeof Menu.line> = [
       ...themeOptions,
     ];
 
-    if (theme !== 'auto' && installedCustomLightTheme) {
+    if (theme !== 'auto' && activeCustomTheme) {
       options.push([
-        `custom:${installedCustomLightTheme.id}`,
-        installedCustomLightTheme.name,
+        `custom:${activeCustomTheme.id}`,
+        activeCustomTheme.name,
       ] as const);
     }
     options.push(Menu.line);
     options.push([INSTALL_NEW_VALUE, t('Custom theme')] as const);
 
     return options;
-  }, [installedCustomLightTheme, theme, t]);
+  }, [activeCustomTheme, theme, t]);
 
   const buildLightOptions = useCallback(() => {
     const options: Array<readonly [string, string] | typeof Menu.line> = [
@@ -121,17 +129,17 @@ export function ThemeSettings() {
   }, [installedCustomDarkTheme, t]);
 
   const getCurrentValue = useCallback(() => {
-    if (installedCustomLightTheme && theme !== 'auto') {
-      return `custom:${installedCustomLightTheme.id}`;
+    if (activeCustomTheme && theme !== 'auto') {
+      return `custom:${activeCustomTheme.id}`;
     }
     return theme;
-  }, [installedCustomLightTheme, theme]);
+  }, [activeCustomTheme, theme]);
 
   const handleThemeChange = useCallback(
     (value: string) => {
       if (value === INSTALL_NEW_VALUE) {
         setShowInstaller({
-          slot: 'light',
+          slot: activeSlot,
           switchThemeOnSuccess: theme === 'auto' ? 'light' : undefined,
         });
         return;
@@ -200,7 +208,7 @@ export function ThemeSettings() {
     setShowInstaller(
       theme === 'auto'
         ? { slot: 'light', catalogMode: 'light' }
-        : { slot: 'light' },
+        : { slot: activeSlot },
     );
   }, [theme]);
 

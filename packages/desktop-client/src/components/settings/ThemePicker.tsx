@@ -83,11 +83,16 @@ export function ThemePicker({
       filter === 'all' ||
       (filter === 'yours' ? Boolean(choice.custom) : choice.mode === filter),
   );
+  const effectiveLight = appearance === 'paper' ? 'paper' : light;
+  const effectiveDark =
+    appearance === 'midnight' || appearance === 'graphite' ? appearance : dark;
   const selected = (choice: Choice) => {
     const custom = choice.mode === 'light' ? lightCustom : darkCustom;
     return choice.custom
       ? choice.custom.id === custom?.id
-      : !custom && choice.base === (choice.mode === 'light' ? light : dark);
+      : !custom &&
+          choice.base ===
+            (choice.mode === 'light' ? effectiveLight : effectiveDark);
   };
   const activeMode =
     appearance === 'auto'
@@ -275,7 +280,7 @@ export function ThemePicker({
           <button
             key={choice.id}
             type="button"
-            aria-label={`${choice.name} (${choice.mode})`}
+            aria-label={`${choice.name} (${choice.mode === 'light' ? t('Light') : t('Dark')})`}
             aria-pressed={selected(choice)}
             onMouseEnter={() => previewTheme(choice)}
             onMouseLeave={clearPreview}
@@ -303,7 +308,7 @@ export function ThemePicker({
               <span>{choice.name}</span>
               <span style={{ color: theme.pageTextLight, fontSize: 11 }}>
                 {selected(choice)
-                  ? `${choice.mode} ✓`
+                  ? `${choice.mode === 'light' ? t('Light') : t('Dark')} ✓`
                   : choice.custom
                     ? t('Yours')
                     : t('Built-in')}

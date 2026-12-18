@@ -23,6 +23,8 @@ import {
   validateThemeCssSafely,
 } from './customThemes';
 
+export { sidebarRedesignLightCss };
+
 export const themes = {
   light: { name: 'Light', colors: lightThemeCss },
   dark: { name: 'Dark', colors: darkThemeCss },
@@ -46,6 +48,10 @@ export const darkThemeOptions = Object.entries({
   midnight: themes.midnight,
   graphite: themes.graphite,
 }).map(([key, { name }]) => [key, name] as [DarkTheme, string]);
+
+function pickDarkJson(darkJson?: string, lightJson?: string) {
+  return parseInstalledTheme(darkJson) ? darkJson : lightJson;
+}
 
 export function useTheme() {
   const [theme = 'auto', setThemePref] = useGlobalPref('theme');
@@ -137,7 +143,10 @@ export function ThemeStyle() {
     activeTheme === 'graphite';
   const customLightTheme = parseInstalledTheme(
     isDark
-      ? (installedCustomDarkThemeJson ?? installedCustomLightThemeJson)
+      ? pickDarkJson(
+          installedCustomDarkThemeJson,
+          installedCustomLightThemeJson,
+        )
       : installedCustomLightThemeJson,
   );
   const themeColors =
@@ -241,7 +250,10 @@ export function CustomThemeStyle() {
           activeTheme === 'dark' ||
             activeTheme === 'midnight' ||
             activeTheme === 'graphite'
-            ? (installedCustomDarkThemeJson ?? installedCustomLightThemeJson)
+            ? pickDarkJson(
+                installedCustomDarkThemeJson,
+                installedCustomLightThemeJson,
+              )
             : installedCustomLightThemeJson,
         )?.cssContent,
         'Invalid custom theme CSS',

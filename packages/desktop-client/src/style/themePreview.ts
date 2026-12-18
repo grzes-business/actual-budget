@@ -1,16 +1,28 @@
 import { useEffect, useRef } from 'react';
 
-import { validateThemeCssSafely } from './customThemes';
+import { useGlobalPref } from '#hooks/useGlobalPref';
+
+import {
+  usesRedesignSidebarPalette,
+  validateThemeCssSafely,
+} from './customThemes';
 import type { BaseTheme, InstalledTheme } from './customThemes';
-import { themes } from './theme';
+import { sidebarRedesignLightCss, themes } from './theme';
 
 export type ThemePreview = {
   base: BaseTheme;
   custom?: InstalledTheme;
 };
 
-export function getThemePreviewCss(preview: ThemePreview) {
-  return `${themes[preview.base].colors}\n${validateThemeCssSafely(preview.custom?.cssContent)}`;
+export function getThemePreviewCss(preview: ThemePreview, override?: string) {
+  const custom = validateThemeCssSafely(preview.custom?.cssContent);
+  const overrideCss = validateThemeCssSafely(override);
+  const sidebar =
+    preview.base === 'light' &&
+    usesRedesignSidebarPalette([custom, overrideCss].join('\n'))
+      ? sidebarRedesignLightCss
+      : '';
+  return [themes[preview.base].colors, sidebar, custom, overrideCss].join('\n');
 }
 
 export function getThemePreviewVariables(preview: ThemePreview) {
@@ -37,6 +49,7 @@ export function getThemePreviewVariables(preview: ThemePreview) {
 }
 
 export function useThemePreview() {
+  const [override] = useGlobalPref('customCssOverride');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const style = useRef<HTMLStyleElement | undefined>(undefined);
 
@@ -51,7 +64,7 @@ export function useThemePreview() {
     timer.current = setTimeout(() => {
       const element = document.createElement('style');
       element.dataset.themePreview = 'true';
-      element.textContent = getThemePreviewCss(preview);
+      element.textContent = getThemePreviewCss(preview, override);
       document.body.append(element);
       style.current = element;
     }, 120);
