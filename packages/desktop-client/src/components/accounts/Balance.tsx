@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Text } from '@actual-app/components/text';
@@ -18,6 +17,8 @@ import { useFormat } from '#hooks/useFormat';
 import { useSelectedItems } from '#hooks/useSelected';
 import { useSheetValue } from '#hooks/useSheetValue';
 import type { Binding } from '#spreadsheet';
+
+import { BalanceTotal } from './BalanceTotal';
 
 type DetailedBalanceProps = {
   name: string;
@@ -166,26 +167,6 @@ function ClearedBalances({ balanceQuery }: ClearedBalancesProps) {
       <BalanceTotal balance={cleared} label={<Trans>Cleared</Trans>} />
       <BalanceTotal balance={uncleared} label={<Trans>Uncleared</Trans>} />
     </View>
-  );
-}
-
-function BalanceTotal({
-  balance,
-  label,
-}: {
-  balance: number | null;
-  label: ReactNode;
-}) {
-  const format = useFormat();
-  return (
-    <Text style={{ fontSize: 12, color: theme.pageTextLight }}>
-      {label}{' '}
-      <PrivacyFilter>
-        <FinancialText style={{ color: theme.pageText }}>
-          {format(balance ?? 0, 'financial')}
-        </FinancialText>
-      </PrivacyFilter>
-    </Text>
   );
 }
 

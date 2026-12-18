@@ -172,6 +172,28 @@ test.describe('Accounts', () => {
     await expect(accountPage.filterSelectTooltip).toBeVisible();
   });
 
+  test('uncleared quick filter count includes uncategorized splits', async () => {
+    accountPage = await navigation.createAccount({
+      name: 'Split filters',
+      offBudget: false,
+      balance: 0,
+    });
+    await accountPage.waitFor();
+    await accountPage.createSplitTransaction([
+      { debit: '30.00', notes: 'split parent' },
+      { debit: '10.00' },
+      { debit: '20.00' },
+    ]);
+
+    await page.evaluate(() => window.__navigate?.('/categories/uncategorized'));
+    const uncleared = page
+      .getByRole('group', { name: 'Quick filters', exact: true })
+      .getByRole('button', { name: /Uncleared/ });
+    await expect(uncleared).toHaveText(/Uncleared\s*[1-9]/);
+    await uncleared.click();
+    await expect(accountPage.transactionTableRow.first()).toBeVisible();
+  });
+
   test('bulk editing the date shows a properly formatted date picker', async () => {
     async function measure(locator: Locator) {
       const box = await locator.boundingBox();

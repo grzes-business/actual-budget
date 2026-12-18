@@ -60,7 +60,7 @@ export function AccountQuickFilters({
   const unclearedCount = useSheetValue<'balance', `balance-query-${string}`>({
     name: `balance-query-${accountKey}-uncleared-count`,
     query: visibleQuery
-      .options({ splits: 'none' })
+      .options({ splits: accountId === 'uncategorized' ? 'inline' : 'none' })
       .filter(unclearedFilter)
       .calculate({ $count: '$id' }),
   });

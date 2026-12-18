@@ -147,6 +147,7 @@ import {
   isFutureTransaction,
 } from '#util/schedule-actions';
 
+import { ClearedDot } from './ClearedDot';
 import {
   isTransactionTableColumnAvailableInChildRows,
   isTransactionTableColumnDisplayOnly,
@@ -414,26 +415,6 @@ const TransactionHeader = memo(
 );
 
 TransactionHeader.displayName = 'TransactionHeader';
-
-function ClearedDot({
-  filled,
-  color = theme.tableHeaderText,
-}: {
-  filled: boolean;
-  color?: string;
-}) {
-  return (
-    <svg width={7} height={7} viewBox="0 0 7 7" aria-hidden>
-      <circle
-        cx={3.5}
-        cy={3.5}
-        r={3}
-        fill={filled ? color : 'none'}
-        stroke={color}
-      />
-    </svg>
-  );
-}
 
 function ClearedColumnLegend({ useDots }: { useDots?: boolean }) {
   const legendItems = [
