@@ -13,6 +13,7 @@ import type { DragState, OnDropCallback } from '#components/sort';
 import { Row } from '#components/table';
 import { useLocalPref } from '#hooks/useLocalPref';
 
+import { useEnvelopeBudget } from './envelope/EnvelopeBudgetContext';
 import { ExpenseCategory } from './ExpenseCategory';
 import { ExpenseGroup } from './ExpenseGroup';
 import { IncomeCategory } from './IncomeCategory';
@@ -25,7 +26,11 @@ import { separateGroups } from './util';
 type BudgetItem =
   | { type: 'new-group' }
   | { type: 'new-category' }
-  | { type: 'expense-group'; value: CategoryGroupEntity }
+  | {
+      type: 'expense-group';
+      value: CategoryGroupEntity;
+      visibleCategoryCount: number;
+    }
   | {
       type: 'expense-category';
       value: CategoryEntity;
@@ -42,6 +47,7 @@ type LocalDragState =
 
 type BudgetCategoriesProps = {
   categoryGroups: CategoryGroupEntity[];
+  matchingExpenseIds?: Set<string>;
   editingCell: { id: string; cell: string } | null;
   onBudgetAction: (month: string, action: string, arg: unknown) => void;
   onShowActivity: (id: CategoryEntity['id'], month?: string) => void;
@@ -63,6 +69,7 @@ type BudgetCategoriesProps = {
 export const BudgetCategories = memo<BudgetCategoriesProps>(
   ({
     categoryGroups,
+    matchingExpenseIds,
     editingCell,
     onBudgetAction,
     onShowActivity,
@@ -77,6 +84,7 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
     onReorderCategory,
     onReorderGroup,
   }) => {
+    const { calmLayout } = useEnvelopeBudget();
     const [collapsedGroupIds = [], setCollapsedGroupIdsPref] =
       useLocalPref('budget.collapsed');
     const [showHiddenCategories] = useLocalPref('budget.showHiddenCategories');
@@ -98,12 +106,26 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
             return [];
           }
 
-          const groupCategories = group.categories?.filter(
-            cat => showHiddenCategories || !cat.hidden,
+          const groupCategories = (group.categories ?? []).filter(
+            cat =>
+              (showHiddenCategories || !cat.hidden) &&
+              (!matchingExpenseIds || matchingExpenseIds.has(cat.id)),
           );
 
+          if (
+            matchingExpenseIds &&
+            groupCategories.length === 0 &&
+            newCategoryForGroup !== group.id
+          ) {
+            return [];
+          }
+
           const items: BudgetItem[] = [
-            { type: 'expense-group', value: { ...group } },
+            {
+              type: 'expense-group',
+              value: { ...group },
+              visibleCategoryCount: groupCategories.length,
+            },
           ];
 
           if (newCategoryForGroup === group.id) {
@@ -114,7 +136,7 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
             ...items,
             ...(collapsedGroupIds.includes(group.id)
               ? []
-              : groupCategories || []
+              : groupCategories
             ).map((cat): BudgetItem => ({
               type: 'expense-category',
               value: cat,
@@ -160,6 +182,7 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
       newCategoryForGroup,
       isAddingGroup,
       showHiddenCategories,
+      matchingExpenseIds,
     ]);
 
     const [dragState, setDragState] = useState<LocalDragState>(null);
@@ -238,10 +261,12 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
       <View
         style={{
           marginBottom: 10,
-          backgroundColor: theme.budgetCurrentMonth, // match budget colors, not generic table colors.
+          backgroundColor: calmLayout
+            ? theme.pageBackground
+            : theme.budgetCurrentMonth,
           overflow: 'hidden',
-          boxShadow: styles.cardShadow,
-          borderRadius: '0 0 4px 4px',
+          boxShadow: calmLayout ? 'none' : styles.cardShadow,
+          borderRadius: calmLayout ? undefined : '0 0 4px 4px',
           flex: 1,
         }}
       >
@@ -251,7 +276,11 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
             case 'new-group':
               content = (
                 <Row
-                  style={{ backgroundColor: theme.budgetHeaderCurrentMonth }}
+                  style={{
+                    backgroundColor: calmLayout
+                      ? undefined
+                      : theme.budgetHeaderCurrentMonth,
+                  }}
                 >
                   <SidebarGroup
                     group={{ id: 'new', name: '' }}
@@ -290,6 +319,9 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
               content = (
                 <ExpenseGroup
                   group={item.value}
+                  visibleCategoryCount={
+                    matchingExpenseIds ? item.visibleCategoryCount : undefined
+                  }
                   editingCell={editingCell}
                   collapsed={collapsedGroupIds.includes(item.value.id)}
                   dragState={dragState}
@@ -329,7 +361,9 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
                 <View
                   style={{
                     height: styles.incomeHeaderHeight,
-                    backgroundColor: theme.budgetCurrentMonth,
+                    backgroundColor: calmLayout
+                      ? undefined
+                      : theme.budgetCurrentMonth,
                   }}
                 >
                   <IncomeHeader onShowNewGroup={onShowNewGroup} />

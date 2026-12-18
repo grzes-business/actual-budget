@@ -9,7 +9,7 @@ import {
 } from '@actual-app/components/icons/v2';
 import { Popover } from '@actual-app/components/popover';
 import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
+import { layout, theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
@@ -21,6 +21,7 @@ import { SheetNameProvider } from '#hooks/useSheetName';
 import { useUndo } from '#hooks/useUndo';
 
 import { BudgetMonthMenu } from './BudgetMonthMenu';
+import { MonthProgress } from './MonthProgress';
 import { ToBudget } from './ToBudget';
 import { TotalsList } from './TotalsList';
 
@@ -30,6 +31,7 @@ type BudgetSummaryProps = {
 export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
   const locale = useLocale();
   const {
+    calmLayout,
     currentMonth,
     summaryCollapsed: collapsed,
     onBudgetAction,
@@ -69,9 +71,11 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
         backgroundColor:
           month === currentMonth
             ? theme.budgetCurrentMonth
-            : theme.budgetOtherMonth,
-        boxShadow: styles.cardShadow,
-        borderRadius: 6,
+            : calmLayout
+              ? theme.pageBackground
+              : theme.budgetOtherMonth,
+        boxShadow: calmLayout ? 'none' : styles.cardShadow,
+        borderRadius: calmLayout ? layout.radius : 6,
         marginLeft: 0,
         marginRight: 0,
         marginTop: 5,
@@ -91,25 +95,36 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
       <SheetNameProvider name={monthUtils.sheetForMonth(month)}>
         <View
           style={{
-            padding: '0 13px',
-            ...(collapsed ? { margin: '10px 0' } : { marginTop: 16 }),
+            padding: calmLayout ? '0 10px' : '0 13px',
+            ...(calmLayout
+              ? {
+                  marginTop: 6,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 4,
+                  minWidth: 0,
+                }
+              : collapsed
+                ? { margin: '10px 0' }
+                : { marginTop: 16 }),
           }}
         >
           <View
             style={{
-              position: 'absolute',
-              left: 10,
-              top: 0,
+              ...(calmLayout
+                ? { flexShrink: 0 }
+                : { position: 'absolute', left: 10, top: 0 }),
             }}
           >
             <Button
               variant="bare"
+              style={calmLayout ? { padding: 2 } : undefined}
               aria-label={
                 collapsed
                   ? t('Expand month summary')
                   : t('Collapse month summary')
               }
-              className="hover-visible"
+              className={calmLayout ? undefined : 'hover-visible'}
               onPress={onToggleSummaryCollapse}
             >
               <ExpandOrCollapseIcon
@@ -131,6 +146,17 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
                 textDecorationSkip: 'ink',
               },
               currentMonth === month && { fontWeight: 'bold' },
+              calmLayout && {
+                textAlign: 'left',
+                margin: 0,
+                fontSize: 14,
+                fontWeight: 600,
+                flex: 1,
+                minWidth: 0,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              },
             ])}
           >
             {monthUtils.format(month, 'MMMM', locale)}
@@ -138,13 +164,29 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
 
           <View
             style={{
-              position: 'absolute',
-              right: 10,
-              top: 0,
+              ...(calmLayout
+                ? { flexShrink: 0 }
+                : { position: 'absolute', right: 10, top: 0 }),
               flexDirection: 'row',
               alignItems: 'center',
             }}
           >
+            {calmLayout && (
+              <span
+                style={{
+                  color: theme.pageTextLight,
+                  fontSize: layout.tableHeaderSize,
+                  letterSpacing: layout.tableHeaderTracking,
+                  textTransform: 'uppercase',
+                }}
+              >
+                {month === currentMonth
+                  ? t('Current')
+                  : month < currentMonth
+                    ? t('Past')
+                    : t('Next')}
+              </span>
+            )}
             <View>
               <NotesButton
                 id={`budget-${month}`}
@@ -158,6 +200,7 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
               <Button
                 ref={triggerRef}
                 variant="bare"
+                style={calmLayout ? { padding: '3px 0 3px 3px' } : undefined}
                 aria-label={t('Menu')}
                 onPress={onMenuOpen}
               >
@@ -174,6 +217,18 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
                 onOpenChange={onMenuClose}
               >
                 <BudgetMonthMenu
+                  header={
+                    calmLayout ? (
+                      <View
+                        style={{
+                          padding: '8px 12px',
+                          borderBottom: '1px solid ' + theme.tableBorder,
+                        }}
+                      >
+                        <TotalsList prevMonthName={prevMonthName} />
+                      </View>
+                    ) : undefined
+                  }
                   onCopyLastMonthBudget={() => {
                     onBudgetAction(month, 'copy-last');
                     onMenuClose();
@@ -248,7 +303,17 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
           </View>
         </View>
 
-        {collapsed ? (
+        {calmLayout ? (
+          <View style={{ padding: '8px 14px 10px' }}>
+            <ToBudget
+              prevMonthName={prevMonthName}
+              month={month}
+              onBudgetAction={onBudgetAction}
+              calmLayout
+            />
+            {!collapsed && <MonthProgress />}
+          </View>
+        ) : collapsed ? (
           <View
             style={{
               alignItems: 'center',

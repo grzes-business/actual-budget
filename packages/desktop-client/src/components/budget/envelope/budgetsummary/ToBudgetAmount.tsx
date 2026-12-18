@@ -3,6 +3,7 @@ import type { CSSProperties, MouseEventHandler } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Block } from '@actual-app/components/block';
+import { Button } from '@actual-app/components/button';
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { Tooltip } from '@actual-app/components/tooltip';
@@ -27,6 +28,7 @@ type ToBudgetAmountProps = {
   onClick?: () => void;
   onContextMenu?: MouseEventHandler;
   isTotalsListTooltipDisabled?: boolean;
+  calmLayout?: boolean;
 };
 
 export function ToBudgetAmount({
@@ -36,6 +38,7 @@ export function ToBudgetAmount({
   onClick,
   isTotalsListTooltipDisabled = false,
   onContextMenu,
+  calmLayout = false,
 }: ToBudgetAmountProps) {
   const { t } = useTranslation();
   const sheetName = useEnvelopeSheetName(envelopeBudget.toBudget);
@@ -53,6 +56,48 @@ export function ToBudgetAmount({
   const num = availableValue ?? 0;
   const isNegative = num < 0;
   const isPositive = num > 0;
+  const color = isPositive
+    ? theme.toBudgetPositive
+    : isNegative
+      ? theme.toBudgetNegative
+      : theme.toBudgetZero;
+
+  if (calmLayout) {
+    return (
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'baseline',
+          gap: 6,
+          flexWrap: 'wrap',
+          ...style,
+        }}
+      >
+        <PrivacyFilter style={{ flexGrow: 0 }}>
+          <Button
+            variant="bare"
+            onPress={onClick}
+            onContextMenu={onContextMenu}
+            data-cellname={sheetName.fullSheetName}
+            className={css({ ':hover': { textDecoration: 'underline' } })}
+            style={{
+              padding: 0,
+              fontSize: 22,
+              fontWeight: 500,
+              lineHeight: 1.15,
+              color,
+              ...amountStyle,
+            }}
+          >
+            <FinancialText>{format(num, 'financial')}</FinancialText>
+          </Button>
+        </PrivacyFilter>
+        <Block style={{ fontSize: 11, color: theme.pageTextLight }}>
+          {isNegative ? t('over-assigned') : t('to budget')}
+        </Block>
+      </View>
+    );
+  }
 
   return (
     <View style={{ alignItems: 'center', ...style }}>
@@ -86,19 +131,11 @@ export function ToBudgetAmount({
                   fontWeight: 400,
                   userSelect: 'none',
                   cursor: onClick ? 'pointer' : 'default',
-                  color: isPositive
-                    ? theme.toBudgetPositive
-                    : isNegative
-                      ? theme.toBudgetNegative
-                      : theme.toBudgetZero,
+                  color,
                   marginBottom: -1,
                   borderBottom: '1px solid transparent',
                   ':hover': {
-                    borderColor: isPositive
-                      ? theme.toBudgetPositive
-                      : isNegative
-                        ? theme.toBudgetNegative
-                        : theme.toBudgetZero,
+                    borderColor: color,
                   },
                 },
                 amountStyle,

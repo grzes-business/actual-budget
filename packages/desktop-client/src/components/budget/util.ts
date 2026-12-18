@@ -19,6 +19,7 @@ import { t } from 'i18next';
 import type { DropPosition } from '#components/sort';
 import type { useSpreadsheet } from '#hooks/useSpreadsheet';
 
+import { isBudgetGoalUnderfunded } from './envelope/calmBudget';
 import { getValidMonthBounds } from './MonthsContext';
 
 export function addToBeBudgetedGroup(groups: CategoryGroupEntity[]) {
@@ -93,10 +94,7 @@ export function makeBalanceAmountStyle(
     }
     return { color: theme.budgetNumberPositive };
   } else {
-    const budgetedAmount = normalizeIntegerValue(budgetedValue);
-    const goalAmount = normalizeIntegerValue(goalValue);
-
-    if (budgetedAmount < goalAmount) {
+    if (isBudgetGoalUnderfunded(goalValue, budgetedValue)) {
       return { color: theme.templateNumberUnderFunded };
     }
     return { color: theme.templateNumberFunded };

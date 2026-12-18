@@ -23,6 +23,8 @@ import { useContextMenu } from '#hooks/useContextMenu';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
+import { useEnvelopeBudget } from './envelope/EnvelopeBudgetContext';
+
 type SidebarGroupProps = {
   group: CategoryGroupEntity;
   editing?: boolean;
@@ -112,6 +114,7 @@ export function SidebarGroup({
     ],
   });
 
+  const { calmLayout } = useEnvelopeBudget();
   const displayed = (
     <View
       style={{
@@ -201,7 +204,10 @@ export function SidebarGroup({
       style={{
         ...style,
         width: 200 + 100 * categoryExpandedState,
-        backgroundColor: theme.budgetHeaderCurrentMonth,
+        backgroundColor:
+          calmLayout && !dragPreview
+            ? undefined
+            : theme.budgetHeaderCurrentMonth,
         overflow: 'hidden',
         '& .hover-visible': {
           display: 'none',

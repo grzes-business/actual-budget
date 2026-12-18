@@ -46,6 +46,10 @@
   --color-budgetNumberNegative: var(--color-numberNegative);
   --color-budgetNumberNegativeBackground: #f1dcd6;
   --color-budgetNumberZero: var(--color-tableTextSubdued);
+  --color-budgetProgressTrack: var(--color-tableBorderSeparator);
+  --color-budgetProgressFill: var(--color-tableTextSubdued);
+  --color-budgetProgressFillHigh: var(--color-pageText);
+  --color-budgetProgressOver: var(--color-budgetNumberNegative);
   --color-budgetNumberNeutral: var(--color-tableText);
   --color-budgetNumberPositive: var(--color-budgetNumberNeutral);
   --color-templateNumberFunded: var(--color-numberPositive);

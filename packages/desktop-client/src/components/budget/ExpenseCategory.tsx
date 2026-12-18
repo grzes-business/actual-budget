@@ -18,6 +18,7 @@ import type {
 import { Row } from '#components/table';
 import { useDragRef } from '#hooks/useDragRef';
 
+import { useEnvelopeBudget } from './envelope/EnvelopeBudgetContext';
 import { RenderMonths } from './RenderMonths';
 import { SidebarCategory } from './SidebarCategory';
 
@@ -73,13 +74,14 @@ export function ExpenseCategory({
   });
 
   const { ExpenseCategoryComponent: MonthComponent } = useBudgetComponents();
+  const { calmLayout } = useEnvelopeBudget();
 
   return (
     <Row
       innerRef={dropRef}
       collapsed
       style={{
-        backgroundColor: theme.budgetCurrentMonth,
+        backgroundColor: calmLayout ? undefined : theme.budgetCurrentMonth,
         opacity: cat.hidden || categoryGroup?.hidden ? 0.5 : undefined,
       }}
     >
