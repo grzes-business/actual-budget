@@ -207,7 +207,7 @@ export function ThemeCreatorPanel({
         gap: spacing.md,
         color: theme.pageText,
         borderLeft: `1px solid ${theme.tableBorder}`,
-        alignSelf: 'flex-end',
+        flexShrink: 0,
       }}
     >
       <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

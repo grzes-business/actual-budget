@@ -261,34 +261,38 @@ export function ThemeSettings() {
           </Trans>
         }
       >
-        {creatorMode && (
-          <ThemeCreatorPanel
-            mode={creatorMode}
-            editing={editingTheme}
-            key={editingTheme?.id ?? 'new'}
-            onClose={() => {
-              setCreatorMode(null);
-              setEditingTheme(undefined);
-            }}
-            onEditTokens={css => {
-              const slot = editingTheme?.mode ?? creatorMode;
-              setCreatorMode(null);
-              setEditingTheme(undefined);
-              setShowInstaller({ slot, initialCss: css });
-            }}
-          />
-        )}
-        <ThemePicker
-          onInstall={slot => setShowInstaller({ slot, catalogMode: slot })}
-          onNewTheme={mode => {
-            setEditingTheme(undefined);
-            setCreatorMode(mode);
-          }}
-          onEditTheme={saved => {
-            setEditingTheme(saved);
-            setCreatorMode(saved.mode);
-          }}
-        />
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <ThemePicker
+              onInstall={slot => setShowInstaller({ slot, catalogMode: slot })}
+              onNewTheme={mode => {
+                setEditingTheme(undefined);
+                setCreatorMode(mode);
+              }}
+              onEditTheme={saved => {
+                setEditingTheme(saved);
+                setCreatorMode(saved.mode);
+              }}
+            />
+          </View>
+          {creatorMode && (
+            <ThemeCreatorPanel
+              mode={creatorMode}
+              editing={editingTheme}
+              key={editingTheme?.id ?? 'new'}
+              onClose={() => {
+                setCreatorMode(null);
+                setEditingTheme(undefined);
+              }}
+              onEditTokens={css => {
+                const slot = editingTheme?.mode ?? creatorMode;
+                setCreatorMode(null);
+                setEditingTheme(undefined);
+                setShowInstaller({ slot, initialCss: css });
+              }}
+            />
+          )}
+        </View>
         {hasCustomCssOverride && (
           <SettingsRow
             title={t('Custom CSS is active')}
