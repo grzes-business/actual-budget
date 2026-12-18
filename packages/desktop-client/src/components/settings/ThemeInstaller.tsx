@@ -25,7 +25,11 @@ import {
   normalizeGitHubRepo,
   validateThemeCss,
 } from '#style/customThemes';
-import type { CatalogTheme, InstalledTheme } from '#style/customThemes';
+import type {
+  BaseTheme,
+  CatalogTheme,
+  InstalledTheme,
+} from '#style/customThemes';
 
 import { ColorPalette } from './ColorPalette';
 
@@ -100,7 +104,7 @@ export function ThemeInstaller({
       id: string;
       errorMessage: string;
       catalogTheme?: CatalogTheme | null;
-      baseTheme?: 'light' | 'dark' | 'midnight';
+      baseTheme?: BaseTheme;
     }) => {
       setError(null);
       setErroringTheme(null);

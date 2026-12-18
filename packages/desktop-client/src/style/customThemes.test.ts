@@ -1,9 +1,14 @@
 // oxlint-disable eslint/no-script-url
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   embedThemeFonts,
   extractLegacyOverride,
+  LAYOUT_TOKEN_PROPERTIES,
   MAX_FONT_FILE_SIZE,
   migrateLegacyOverride,
   parseInstalledTheme,
@@ -1924,5 +1929,136 @@ describe('usesRedesignSidebarPalette', () => {
         ':root { --color-sidebarBackground: navy; }\n:root { --color-sidebarRedesignBackground: #eef; }',
       ),
     ).toBe(true);
+  });
+});
+
+describe('validateThemeCss - layout tokens', () => {
+  it('should accept every layout token with the Graphite values', () => {
+    const css = `:root {
+      --radius: 4px;
+      --radius-sm: 2px;
+      --shadow-card: none;
+      --border-card: 1px solid var(--color-tableBorder);
+      --table-header-transform: uppercase;
+      --table-header-size: 10.5px;
+      --table-header-tracking: 0.07em;
+    }`;
+
+    expect(() => validateThemeCss(css)).not.toThrow();
+  });
+
+  it('should accept the default layout token values', () => {
+    const css = `:root {
+      --radius: 6px;
+      --radius-sm: 4px;
+      --shadow-card: 0 1px 2px #9594a8;
+      --border-card: 1px solid transparent;
+      --table-header-transform: none;
+      --table-header-size: 13px;
+      --table-header-tracking: 0;
+    }`;
+
+    expect(() => validateThemeCss(css)).not.toThrow();
+  });
+
+  it.each([
+    { value: '0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)' },
+    { value: 'inset 0 -1px 0 var(--color-tableBorder)' },
+    { value: '0 -2px 4px #000' },
+  ])('should accept --shadow-card: $value', ({ value }) => {
+    expect(() =>
+      validateThemeCss(`:root { --shadow-card: ${value}; }`),
+    ).not.toThrow();
+  });
+
+  it.each([
+    { value: '0 1px 2px url(https://evil.com/x.png)' },
+    { value: '1px solid var(--color-tableBorder, red)' },
+    { value: '0 1px 2px expression(alert(1))' },
+    { value: '1px solid (red)' },
+  ])('should reject --shadow-card or --border-card: $value', ({ value }) => {
+    expect(() =>
+      validateThemeCss(`:root { --shadow-card: ${value}; }`),
+    ).toThrow();
+    expect(() =>
+      validateThemeCss(`:root { --border-card: ${value}; }`),
+    ).toThrow();
+  });
+
+  it('should keep rejecting shorthand values outside layout tokens', () => {
+    expect(() =>
+      validateThemeCss(`:root { --color-tableBorder: 1px solid red; }`),
+    ).toThrow();
+  });
+
+  it.each(['light', 'dark', 'midnight', 'graphite', 'paper'])(
+    'should define every layout token in the %s base theme with valid values',
+    theme => {
+      const themeCss = readFileSync(
+        resolve(
+          dirname(fileURLToPath(import.meta.url)),
+          '../../../component-library/src/themes',
+          `${theme}.css`,
+        ),
+        'utf8',
+      );
+      const declarations = LAYOUT_TOKEN_PROPERTIES.map(property => {
+        const match = themeCss.match(
+          new RegExp(`^\\s*${property}:\\s*([^;]+);`, 'm'),
+        );
+        expect(match, `${theme} defines ${property}`).not.toBeNull();
+        return `${property}: ${match?.[1]};`;
+      });
+
+      expect(() =>
+        validateThemeCss(`:root { ${declarations.join(' ')} }`),
+      ).not.toThrow();
+    },
+  );
+});
+
+describe('built-in theme text contrast', () => {
+  it.each([
+    ['graphite', ['151619', '191a1e', '111214']],
+    ['paper', ['fbfaf6', 'f0ece2', 'ebe7dc']],
+  ])('%s keeps subdued and zero text readable', (theme, backgrounds) => {
+    const css = readFileSync(
+      resolve(
+        dirname(fileURLToPath(import.meta.url)),
+        '../../../component-library/src/themes',
+        `${theme}.css`,
+      ),
+      'utf8',
+    );
+    const subdued = css.match(/--color-tableTextSubdued:\s*#([0-9a-f]{6});/i);
+    if (!subdued) throw new Error('Missing subdued text color');
+    expect(css).toMatch(
+      /--color-budgetNumberZero:\s*var\(--color-tableTextSubdued\)/,
+    );
+
+    function components(hex: string) {
+      return [0, 2, 4].map(index =>
+        Number.parseInt(hex.slice(index, index + 2), 16),
+      );
+    }
+    function luminance(rgb: number[]) {
+      return rgb.reduce((total, channel, index) => {
+        const value = channel / 255;
+        const linear =
+          value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        return total + linear * [0.2126, 0.7152, 0.0722][index];
+      }, 0);
+    }
+    const foreground = components(subdued[1]);
+    for (const background of backgrounds) {
+      const bg = components(background);
+      const blended = foreground.map(
+        (value, index) => value * 0.8 + bg[index] * 0.2,
+      );
+      const values = [luminance(blended), luminance(bg)].sort((a, b) => a - b);
+      expect((values[1] + 0.05) / (values[0] + 0.05)).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
   });
 });

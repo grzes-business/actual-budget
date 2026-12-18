@@ -10,7 +10,7 @@ import type {
 
 import { Button } from './Button';
 import { Text } from './Text';
-import { theme } from './theme';
+import { layout, theme } from './theme';
 import { Toggle } from './Toggle';
 import { View } from './View';
 
@@ -160,7 +160,12 @@ export function Menu<const NameType = string>({
     <View
       role="menu"
       className={className}
-      style={{ outline: 'none', borderRadius: 4, overflow: 'hidden', ...style }}
+      style={{
+        outline: 'none',
+        borderRadius: layout.radiusSm,
+        overflow: 'hidden',
+        ...style,
+      }}
       tabIndex={0}
       onKeyDown={onKeyDown}
       innerRef={elRef}

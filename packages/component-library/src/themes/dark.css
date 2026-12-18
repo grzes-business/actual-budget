@@ -43,6 +43,11 @@
   --color-numberNegative: var(--palette-red200);
   --color-numberNeutral: var(--palette-navy500);
   --color-budgetNumberNegative: var(--color-numberNegative);
+  --color-budgetNumberNegativeBackground: color-mix(
+    in srgb,
+    var(--color-numberNegative) 14%,
+    var(--color-tableBackground)
+  );
   --color-budgetNumberZero: var(--color-tableTextSubdued);
   --color-budgetNumberNeutral: var(--color-tableText);
   --color-budgetNumberPositive: var(--color-budgetNumberNeutral);
@@ -289,4 +294,12 @@
   --color-chartQual7: var(--palette-chartQual7);
   --color-chartQual8: var(--palette-chartQual8);
   --color-chartQual9: var(--palette-chartQual9);
+
+  --radius: 6px;
+  --radius-sm: 4px;
+  --shadow-card: 0 1px 2px #9594a8;
+  --border-card: 1px solid transparent;
+  --table-header-transform: none;
+  --table-header-size: 13px;
+  --table-header-tracking: 0;
 }

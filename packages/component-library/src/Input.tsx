@@ -11,7 +11,7 @@ import { css, cx } from '@emotion/css';
 
 import { useResponsive } from './hooks/useResponsive';
 import { styles } from './styles';
-import { theme } from './theme';
+import { layout, theme } from './theme';
 import {
   componentSizeControl,
   componentSizeText,
@@ -25,7 +25,7 @@ export const baseInputStyle = {
   color: theme.formInputText,
   margin: 0,
   padding: 5,
-  borderRadius: 4,
+  borderRadius: layout.radiusSm,
   border: '1px solid ' + theme.formInputBorder,
 };
 

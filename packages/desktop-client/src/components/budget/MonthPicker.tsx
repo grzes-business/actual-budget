@@ -9,7 +9,7 @@ import {
 } from '@actual-app/components/icons/v1';
 import { SvgCalendar } from '@actual-app/components/icons/v2';
 import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
+import { layout, theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 
@@ -18,6 +18,8 @@ import { useLocale } from '#hooks/useLocale';
 import { useResizeObserver } from '#hooks/useResizeObserver';
 
 import type { MonthBounds } from './MonthsContext';
+
+const monthRadius = `calc(${layout.radiusSm} / 2)`;
 
 type MonthPickerProps = {
   startMonth: string;
@@ -160,7 +162,7 @@ export const MonthPicker = ({
                 textAlign: 'center',
                 userSelect: 'none',
                 cursor: 'default',
-                borderRadius: 2,
+                borderRadius: monthRadius,
                 border: 'none',
                 ...(!isMonthBudgeted && {
                   textDecoration: 'line-through',
@@ -201,13 +203,13 @@ export const MonthPicker = ({
                   }),
                 ...((idx === firstSelectedIndex ||
                   (idx === hoverId && !selected)) && {
-                  borderTopLeftRadius: 2,
-                  borderBottomLeftRadius: 2,
+                  borderTopLeftRadius: monthRadius,
+                  borderBottomLeftRadius: monthRadius,
                 }),
                 ...((idx === lastSelectedIndex ||
                   (idx === lastHoverId && !selected)) && {
-                  borderTopRightRadius: 2,
-                  borderBottomRightRadius: 2,
+                  borderTopRightRadius: monthRadius,
+                  borderBottomRightRadius: monthRadius,
                 }),
                 ...(current && { fontWeight: 'bold' }),
               }}

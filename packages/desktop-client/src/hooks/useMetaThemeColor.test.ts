@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetTestProviders, TestProviders } from '#mocks';
 import { mergeGlobalPrefs } from '#prefs/prefsSlice';
 import { useStore } from '#redux';
-import { usePreferredDarkTheme, useTheme } from '#style/theme';
+import {
+  usePreferredDarkTheme,
+  usePreferredLightTheme,
+  useTheme,
+} from '#style/theme';
 
 import { useMetaThemeColor } from './useMetaThemeColor';
 
@@ -24,6 +28,7 @@ function renderThemeColor(color?: string) {
 vi.mock('#style/theme', () => ({
   useTheme: vi.fn(),
   usePreferredDarkTheme: vi.fn(),
+  usePreferredLightTheme: vi.fn(),
 }));
 
 function getThemeColorMeta() {
@@ -47,6 +52,7 @@ beforeEach(() => {
   resetTestProviders();
   vi.mocked(useTheme).mockReturnValue(['light', vi.fn()]);
   vi.mocked(usePreferredDarkTheme).mockReturnValue(['dark', vi.fn()]);
+  vi.mocked(usePreferredLightTheme).mockReturnValue(['light', vi.fn()]);
   document.body.style.backgroundColor = '';
   document.documentElement.style.backgroundColor = '';
   removeThemeColorMeta();

@@ -1,0 +1,287 @@
+/* Graphite: a quiet, flat dark theme with an amber accent. */
+:root {
+  --color-pageBackground: #111214;
+  --color-pageBackgroundModalActive: #0c0d0f;
+  --color-pageBackgroundTopLeft: #111214;
+  --color-pageBackgroundBottomRight: #191a1e;
+  --color-pageBackgroundLineTop: #e5ad4f;
+  --color-pageBackgroundLineMid: #111214;
+  --color-pageBackgroundLineBottom: #232429;
+  --color-pageText: #e7e7e9;
+  --color-pageTextLight: #8d9099;
+  --color-pageTextSubdued: var(--color-pageTextLight);
+  --color-pageTextDark: #f4f4f5;
+  --color-pageTextPositive: #e5ad4f;
+  --color-pageTextLink: #8fb3dc;
+  --color-pageTextLinkLight: #b5cde9;
+
+  --color-cardBackground: #151619;
+  --color-cardBorder: #232429;
+  --color-cardShadow: #000000;
+
+  --color-tableBackground: #151619;
+  --color-tableRowBackgroundAlternate: var(--color-tableBackground);
+  --color-tableRowBackgroundHover: #1e1f24;
+  --color-tableText: #e7e7e9;
+  --color-tableTextItemAdded: var(--color-tableText);
+  --color-tableTextLight: #8d9099;
+  --color-tableTextSubdued: #a4a6af;
+  --color-tableTextSelected: #e7e7e9;
+  --color-tableTextHover: #8d9099;
+  --color-tableTextInactive: #62656e;
+  --color-tableHeaderText: #8d9099;
+  --color-tableHeaderBackground: #191a1e;
+  --color-tableBorder: #232429;
+  --color-tableBorderSelected: #e5ad4f;
+  --color-tableBorderHover: #edbe6e;
+  --color-tableBorderSeparator: #2e3036;
+  --color-tableRowBackgroundHighlight: #3a2f1c;
+  --color-tableRowBackgroundHighlightText: #e7e7e9;
+  --color-tableRowHeaderBackground: #191a1e;
+  --color-tableRowHeaderText: #e7e7e9;
+
+  --color-numberPositive: #9fd08b;
+  --color-numberNegative: #ec8b7d;
+  --color-numberNeutral: var(--color-pageTextLight);
+  --color-budgetNumberNegative: var(--color-numberNegative);
+  --color-budgetNumberNegativeBackground: #2c201f;
+  --color-budgetNumberZero: var(--color-tableTextSubdued);
+  --color-budgetNumberNeutral: var(--color-tableText);
+  --color-budgetNumberPositive: var(--color-budgetNumberNeutral);
+  --color-templateNumberFunded: var(--color-numberPositive);
+  --color-templateNumberUnderFunded: #e5ad4f;
+  --color-toBudgetPositive: var(--color-numberPositive);
+  --color-toBudgetZero: var(--color-numberPositive);
+  --color-toBudgetNegative: var(--color-budgetNumberNegative);
+
+  --color-sidebarBackground: #111214;
+  --color-sidebarItemBackgroundPending: #e5ad4f;
+  --color-sidebarItemBackgroundPositive: #9fd08b;
+  --color-sidebarItemBackgroundFailed: #ec8b7d;
+  --color-sidebarItemAccentSelected: #e5ad4f;
+  --color-sidebarItemBackgroundHover: #1e1f24;
+  --color-sidebarItemBackgroundSelected: #191a1e;
+  --color-sidebarItemText: #e7e7e9;
+  --color-sidebarItemTextUpdated: var(--color-sidebarItemText);
+  --color-sidebarItemTextSelected: #e7e7e9;
+  --color-sidebarBudgetName: #e7e7e9;
+  --color-sidebarHeaderText: #f4f4f5;
+  --color-sidebarTextSubdued: #8d9099;
+  --color-sidebarTextMuted: var(--color-sidebarTextSubdued);
+  --color-sidebarTextPositive: var(--color-sidebarItemBackgroundPositive);
+  --color-sidebarTextFailed: var(--color-sidebarItemBackgroundFailed);
+  --color-sidebarBackgroundFailedSubtle: color-mix(
+    in srgb,
+    var(--color-sidebarItemBackgroundFailed) 16%,
+    transparent
+  );
+  --color-sidebarBorder: #232429;
+  --color-sidebarControlBackground: #191a1e;
+  --color-sidebarBrand: var(--color-sidebarItemAccentSelected);
+
+  --color-settingsCardBackground: var(--color-tableBackground);
+  --color-settingsCardBorder: var(--color-tableBorder);
+  --color-settingsCardText: var(--color-tableText);
+  --color-settingsCardTextSubdued: #8d9099;
+  --color-settingsNavItemText: var(--color-pageText);
+  --color-settingsNavItemBackgroundHover: #1e1f24;
+  --color-settingsNavItemAccentSelected: #e5ad4f;
+  --color-settingsNavItemTextSelected: var(--color-pageText);
+  --color-settingsNavItemBackgroundSelected: #191a1e;
+
+  --color-menuBackground: #151619;
+  --color-menuItemBackground: #151619;
+  --color-menuItemBackgroundHover: #1e1f24;
+  --color-menuItemText: #e7e7e9;
+  --color-menuItemTextHover: #f4f4f5;
+  --color-menuItemTextSelected: #e5ad4f;
+  --color-menuItemTextHeader: #8d9099;
+  --color-menuBorder: #232429;
+  --color-menuBorderHover: #e5ad4f;
+  --color-menuKeybindingText: #8d9099;
+  --color-menuAutoCompleteBackground: #151619;
+  --color-menuAutoCompleteBackgroundHover: #1e1f24;
+  --color-menuAutoCompleteText: #e7e7e9;
+  --color-menuAutoCompleteTextHover: #f4f4f5;
+  --color-menuAutoCompleteTextHeader: #8d9099;
+  --color-menuAutoCompleteItemTextHover: var(--color-menuAutoCompleteText);
+  --color-menuAutoCompleteItemText: var(--color-menuAutoCompleteText);
+
+  --color-modalBackground: #151619;
+  --color-modalBorder: #232429;
+  --color-mobileHeaderBackground: #191a1e;
+  --color-mobileHeaderText: #e7e7e9;
+  --color-mobileHeaderTextSubdued: #8d9099;
+  --color-mobileHeaderTextHover: rgba(231, 231, 233, 0.08);
+  --color-mobilePageBackground: #111214;
+  --color-mobileNavBackground: #151619;
+  --color-mobileNavItem: #8d9099;
+  --color-mobileNavItemSelected: #e5ad4f;
+  --color-mobileAccountShadow: var(--color-cardShadow);
+  --color-mobileAccountText: #8fb3dc;
+  --color-mobileTransactionSelected: #e5ad4f;
+
+  --color-mobileViewTheme: var(--color-mobileHeaderBackground);
+  --color-mobileConfigServerViewTheme: #191a1e;
+
+  --color-markdownNormal: #3a2f1c;
+  --color-markdownDark: #e5ad4f;
+  --color-markdownLight: #262119;
+
+  --color-buttonMenuText: #e7e7e9;
+  --color-buttonMenuTextHover: var(--color-buttonMenuText);
+  --color-buttonMenuBackground: transparent;
+  --color-buttonMenuBackgroundHover: rgba(231, 231, 233, 0.06);
+  --color-buttonMenuBorder: #2e3036;
+  --color-buttonMenuSelectedText: #16130b;
+  --color-buttonMenuSelectedTextHover: #16130b;
+  --color-buttonMenuSelectedBackground: #e5ad4f;
+  --color-buttonMenuSelectedBackgroundHover: #edbe6e;
+  --color-buttonMenuSelectedBorder: var(--color-buttonMenuSelectedBackground);
+
+  --color-buttonPrimaryText: #16130b;
+  --color-buttonPrimaryTextHover: var(--color-buttonPrimaryText);
+  --color-buttonPrimaryBackground: #e5ad4f;
+  --color-buttonPrimaryBackgroundHover: #edbe6e;
+  --color-buttonPrimaryBorder: var(--color-buttonPrimaryBackground);
+  --color-buttonPrimaryShadow: transparent;
+  --color-buttonPrimaryDisabledText: #62656e;
+  --color-buttonPrimaryDisabledBackground: #191a1e;
+  --color-buttonPrimaryDisabledBorder: #232429;
+
+  --color-buttonNormalText: #e7e7e9;
+  --color-buttonNormalTextHover: #f4f4f5;
+  --color-buttonNormalBackground: #151619;
+  --color-buttonNormalBackgroundHover: #1e1f24;
+  --color-buttonNormalBorder: #2e3036;
+  --color-buttonNormalShadow: transparent;
+  --color-buttonNormalSelectedText: #16130b;
+  --color-buttonNormalSelectedBackground: #e5ad4f;
+  --color-buttonNormalDisabledText: #62656e;
+  --color-buttonNormalDisabledBackground: var(--color-buttonNormalBackground);
+  --color-buttonNormalDisabledBorder: #232429;
+
+  --color-calendarText: #e7e7e9;
+  --color-calendarBackground: #151619;
+  --color-calendarItemText: #e7e7e9;
+  --color-calendarItemBackground: #191a1e;
+  --color-calendarSelectedBackground: #776440;
+  --color-datePickerRangeBackground: #3a2f1c;
+
+  --color-buttonBareText: var(--color-pageText);
+  --color-buttonBareTextHover: var(--color-pageText);
+  --color-buttonBareDisabledText: var(--color-pageTextSubdued);
+  --color-buttonBareBackground: transparent;
+  --color-buttonBareDisabledBackground: var(--color-buttonBareBackground);
+  --color-buttonBareBackgroundHover: rgba(231, 231, 233, 0.06);
+  --color-buttonBareBackgroundActive: rgba(231, 231, 233, 0.1);
+
+  --color-noticeBackground: #1c2619;
+  --color-noticeBackgroundLight: #1c2619;
+  --color-noticeBackgroundDark: #9fd08b;
+  --color-noticeText: #9fd08b;
+  --color-noticeTextLight: #9fd08b;
+  --color-noticeTextDark: #c3e4b5;
+  --color-noticeTextMenu: #9fd08b;
+  --color-noticeTextMenuHover: #c3e4b5;
+  --color-noticeBorder: #9fd08b;
+  --color-warningBackground: #2b2418;
+  --color-warningText: #e5ad4f;
+  --color-warningTextLight: #e5ad4f;
+  --color-warningTextDark: #f0cb8c;
+  --color-warningBorder: #e5ad4f;
+  --color-errorBackground: #2c201f;
+  --color-errorText: #ec8b7d;
+  --color-errorTextDark: #f4b3a9;
+  --color-errorTextDarker: var(--color-errorTextDark);
+  --color-errorTextMenu: #ec8b7d;
+  --color-errorBorder: #ec8b7d;
+  --color-upcomingBackground: #3a2f1c;
+  --color-upcomingText: #e7e7e9;
+  --color-upcomingBorder: var(--color-tableBorder);
+
+  --color-formLabelText: #8d9099;
+  --color-formLabelBackground: #191a1e;
+  --color-formInputBackground: #151619;
+  --color-formInputBackgroundSelected: #151619;
+  --color-formInputBackgroundSelection: #e5ad4f;
+  --color-formInputBorder: #2e3036;
+  --color-formInputTextReadOnlySelection: #191a1e;
+  --color-formInputBorderSelected: #e5ad4f;
+  --color-formInputText: #e7e7e9;
+  --color-formInputTextSelected: #16130b;
+  --color-formInputTextPlaceholder: var(--color-pageTextLight);
+  --color-formInputTextPlaceholderSelected: #8d9099;
+  --color-formInputTextSelection: #3a2f1c;
+  --color-formInputShadowSelected: #3a2f1c;
+  --color-formInputTextHighlight: var(--color-pageTextPositive);
+  --color-checkboxText: #16130b;
+  --color-checkboxBackgroundSelected: #e5ad4f;
+  --color-checkboxBorderSelected: #e5ad4f;
+  --color-checkboxShadowSelected: #3a2f1c;
+  --color-checkboxToggleBackground: #2e3036;
+  --color-checkboxToggleBackgroundSelected: #e5ad4f;
+  --color-checkboxToggleDisabled: #232429;
+
+  --color-pillBackground: #191a1e;
+  --color-pillBackgroundLight: #151619;
+  --color-pillText: #e7e7e9;
+  --color-pillTextHighlighted: #e5ad4f;
+  --color-pillBorder: #232429;
+  --color-pillBorderDark: #2e3036;
+  --color-pillBackgroundSelected: #3a2f1c;
+  --color-pillTextSelected: #e7e7e9;
+  --color-pillBorderSelected: #e5ad4f;
+  --color-pillTextSubdued: var(--color-pageTextLight);
+
+  --color-reportsRed: #ec8b7d;
+  --color-reportsBlue: #8fb3dc;
+  --color-reportsGreen: #9fd08b;
+  --color-reportsGray: #62656e;
+  --color-reportsLabel: var(--color-pageText);
+  --color-reportsInnerLabel: #111214;
+  --color-reportsNumberPositive: var(--color-numberPositive);
+  --color-reportsNumberNegative: var(--color-numberNegative);
+  --color-reportsNumberNeutral: var(--color-numberNeutral);
+  --color-reportsChartFill: var(--color-reportsNumberPositive);
+
+  --color-noteTagBackground: #191a1e;
+  --color-noteTagBackgroundHover: #1e1f24;
+  --color-noteTagDefault: #191a1e;
+  --color-noteTagText: #e7e7e9;
+
+  --color-budgetOtherMonth: #151619;
+  --color-budgetCurrentMonth: #151619;
+  --color-budgetHeaderOtherMonth: #151619;
+  --color-budgetHeaderCurrentMonth: #191a1e;
+
+  --color-floatingActionBarBackground: #191a1e;
+  --color-floatingActionBarBorder: #2e3036;
+  --color-floatingActionBarText: #e7e7e9;
+
+  --color-tooltipText: #e7e7e9;
+  --color-tooltipBackground: #151619;
+  --color-tooltipBorder: #232429;
+
+  --color-calendarCellBackground: #191a1e;
+
+  --color-overlayBackground: rgba(0, 0, 0, 0.5);
+
+  --color-chartQual1: #e5ad4f;
+  --color-chartQual2: #8fb3dc;
+  --color-chartQual3: #9fd08b;
+  --color-chartQual4: #ec8b7d;
+  --color-chartQual5: #b9a3e0;
+  --color-chartQual6: #cfc8b8;
+  --color-chartQual7: #6fc2b8;
+  --color-chartQual8: #d99ac0;
+  --color-chartQual9: #a8a26a;
+
+  --radius: 4px;
+  --radius-sm: 2px;
+  --shadow-card: none;
+  --border-card: 1px solid var(--color-tableBorder);
+  --table-header-transform: uppercase;
+  --table-header-size: 10.5px;
+  --table-header-tracking: 0.07em;
+}

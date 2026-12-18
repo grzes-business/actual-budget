@@ -1,6 +1,6 @@
 import { keyframes } from '@emotion/css';
 
-import { theme } from './theme';
+import { layout, theme } from './theme';
 import { tokens } from './tokens';
 
 // oxlint-disable-next-line typescript/no-explicit-any
@@ -153,7 +153,7 @@ export const styles: CSSProperties = {
     padding: 5,
     ...shadowLarge,
     borderWidth: 2,
-    borderRadius: 4,
+    borderRadius: layout.radiusSm,
     borderStyle: 'solid',
     borderColor: theme.tooltipBorder,
     backgroundColor: theme.tooltipBackground,

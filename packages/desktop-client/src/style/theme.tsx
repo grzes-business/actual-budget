@@ -1,11 +1,17 @@
 import { useEffect, useMemo } from 'react';
 
 import darkThemeCss from '@actual-app/components/themes/dark.css?inline';
+import graphiteThemeCss from '@actual-app/components/themes/graphite.css?inline';
 import lightThemeCss from '@actual-app/components/themes/light.css?inline';
 import midnightThemeCss from '@actual-app/components/themes/midnight.css?inline';
 import paletteCss from '@actual-app/components/themes/palette.css?inline';
+import paperThemeCss from '@actual-app/components/themes/paper.css?inline';
 import sidebarRedesignLightCss from '@actual-app/components/themes/sidebar-redesign-light.css?inline';
-import type { DarkTheme, Theme } from '@actual-app/core/types/prefs';
+import type {
+  DarkTheme,
+  LightTheme,
+  Theme,
+} from '@actual-app/core/types/prefs';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
@@ -21,6 +27,8 @@ const themes = {
   light: { name: 'Light', colors: lightThemeCss },
   dark: { name: 'Dark', colors: darkThemeCss },
   midnight: { name: 'Midnight', colors: midnightThemeCss },
+  graphite: { name: 'Graphite', colors: graphiteThemeCss },
+  paper: { name: 'Paper', colors: paperThemeCss },
   auto: { name: 'System default' },
 } as const;
 
@@ -28,14 +36,27 @@ export const themeOptions = Object.entries(themes).map(
   ([key, { name }]) => [key, name] as [Theme, string],
 );
 
+export const lightThemeOptions = Object.entries({
+  light: themes.light,
+  paper: themes.paper,
+}).map(([key, { name }]) => [key, name] as [LightTheme, string]);
+
 export const darkThemeOptions = Object.entries({
   dark: themes.dark,
   midnight: themes.midnight,
+  graphite: themes.graphite,
 }).map(([key, { name }]) => [key, name] as [DarkTheme, string]);
 
 export function useTheme() {
   const [theme = 'auto', setThemePref] = useGlobalPref('theme');
   return [theme, setThemePref] as const;
+}
+
+export function usePreferredLightTheme() {
+  const [lightTheme = 'light', setLightTheme] = useGlobalPref(
+    'preferredLightTheme',
+  );
+  return [lightTheme, setLightTheme] as const;
 }
 
 export function usePreferredDarkTheme() {
@@ -97,6 +118,7 @@ function getBaseThemeColors(baseTheme: string | undefined) {
 
 export function ThemeStyle() {
   const [activeTheme] = useTheme();
+  const [lightThemePreference] = usePreferredLightTheme();
   const [darkThemePreference] = usePreferredDarkTheme();
   const [installedCustomLightThemeJson] = useGlobalPref(
     'installedCustomLightTheme',
@@ -112,7 +134,10 @@ export function ThemeStyle() {
   const customLightTheme = parseInstalledTheme(installedCustomLightThemeJson);
   const themeColors =
     getBaseThemeColors(customLightTheme?.baseTheme) ??
-    getBaseThemeColors(activeTheme === 'auto' ? 'light' : activeTheme);
+    getBaseThemeColors(
+      activeTheme === 'auto' ? lightThemePreference : activeTheme,
+    ) ??
+    (activeTheme === 'auto' ? themes.light.colors : undefined);
 
   if (!themeColors) return null;
 

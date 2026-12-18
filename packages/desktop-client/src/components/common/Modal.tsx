@@ -23,7 +23,7 @@ import { Input } from '@actual-app/components/input';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { TextOneLine } from '@actual-app/components/text-one-line';
-import { theme } from '@actual-app/components/theme';
+import { layout, theme } from '@actual-app/components/theme';
 import { radius, spacing, tokens } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import { css, keyframes } from '@emotion/css';
@@ -237,7 +237,7 @@ export const Modal = ({
                     minWidth: '90vw',
                     maxHeight: 'calc(var(--visual-viewport-height) * 0.9)',
                     minHeight: 0,
-                    borderRadius: 6,
+                    borderRadius: layout.radius,
                     //border: '1px solid ' + theme.modalBorder,
                     color: theme.pageText,
                     backgroundColor: theme.modalBackground,
