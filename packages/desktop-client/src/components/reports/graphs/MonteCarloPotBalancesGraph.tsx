@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
 import type { CSSProperties } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import {
   Area,
@@ -12,7 +11,10 @@ import {
   YAxis,
 } from 'recharts';
 
-import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  chartStyle,
+  useRechartsAnimation,
+} from '#components/reports/chart-theme';
 import { Container } from '#components/reports/Container';
 import { MonteCarloCashflowGraphTooltip } from '#components/reports/graphs/MonteCarloCashflowGraphTooltip';
 import { MonteCarloCashflowLegendGroup } from '#components/reports/graphs/MonteCarloCashflowLegendGroup';
@@ -73,19 +75,11 @@ export function MonteCarloPotBalancesGraph({
               bottom: 10,
             }}
           >
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis
-              dataKey="age"
-              tick={{ fill: theme.pageText }}
-              tickLine={{ stroke: theme.pageText }}
-              minTickGap={30}
-            />
-            <YAxis
-              tickFormatter={tickFormatter}
-              tick={{ fill: theme.pageText }}
-              tickLine={{ stroke: theme.pageText }}
-            />
+            <CartesianGrid {...chartStyle.grid} vertical={false} />
+            <XAxis {...chartStyle.axes} dataKey="age" minTickGap={30} />
+            <YAxis {...chartStyle.axes} tickFormatter={tickFormatter} />
             <Tooltip
+              cursor={chartStyle.cursor}
               content={
                 <MonteCarloCashflowGraphTooltip
                   groups={tooltipGroups}
@@ -97,6 +91,7 @@ export function MonteCarloPotBalancesGraph({
             />
             {series.map(potSeries => (
               <Area
+                activeDot={chartStyle.activeDot}
                 key={potSeries.key}
                 type="monotone"
                 dataKey={`amounts.${potSeries.key}`}

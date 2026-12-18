@@ -20,6 +20,7 @@ import {
 } from 'recharts';
 
 import { PrivacyFilter } from '#components/PrivacyFilter';
+import { chartStyle } from '#components/reports/chart-theme';
 import { Container } from '#components/reports/Container';
 import { DateRange } from '#components/reports/DateRange';
 import { LoadingIndicator } from '#components/reports/LoadingIndicator';
@@ -274,6 +275,7 @@ export function BalanceForecastCard({
                       </linearGradient>
                     </defs>
                     <Tooltip
+                      cursor={chartStyle.cursor}
                       isAnimationActive={false}
                       content={({ active, payload }) => {
                         if (active && payload && payload.length) {
@@ -282,11 +284,7 @@ export function BalanceForecastCard({
                               style={{
                                 zIndex: 1000,
                                 pointerEvents: 'none',
-                                borderRadius: 2,
-                                boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-                                backgroundColor: theme.menuBackground,
-                                color: theme.menuItemText,
-                                padding: 10,
+                                ...chartStyle.tooltip,
                               }}
                             >
                               <div style={{ marginBottom: 5 }}>
@@ -320,7 +318,7 @@ export function BalanceForecastCard({
                       stroke={`url(#${gradientId})`}
                       strokeWidth={2}
                       dot={false}
-                      activeDot={{ r: 4 }}
+                      activeDot={{ ...chartStyle.activeDot, r: 4 }}
                       opacity={isUpdatingForecast ? 0.45 : 1}
                     />
                   </LineChart>

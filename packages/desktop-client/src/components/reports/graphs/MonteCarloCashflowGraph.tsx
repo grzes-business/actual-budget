@@ -14,7 +14,10 @@ import {
   YAxis,
 } from 'recharts';
 
-import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  chartStyle,
+  useRechartsAnimation,
+} from '#components/reports/chart-theme';
 import { Container } from '#components/reports/Container';
 import { MonteCarloCashflowGraphTooltip } from '#components/reports/graphs/MonteCarloCashflowGraphTooltip';
 import { MonteCarloCashflowLegendGroup } from '#components/reports/graphs/MonteCarloCashflowLegendGroup';
@@ -96,18 +99,9 @@ export function MonteCarloCashflowGraph({
               bottom: 10,
             }}
           >
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis
-              dataKey="age"
-              tick={{ fill: theme.pageText }}
-              tickLine={{ stroke: theme.pageText }}
-              minTickGap={30}
-            />
-            <YAxis
-              tickFormatter={tickFormatter}
-              tick={{ fill: theme.pageText }}
-              tickLine={{ stroke: theme.pageText }}
-            />
+            <CartesianGrid {...chartStyle.grid} vertical={false} />
+            <XAxis {...chartStyle.axes} dataKey="age" minTickGap={30} />
+            <YAxis {...chartStyle.axes} tickFormatter={tickFormatter} />
             <Tooltip
               content={
                 <MonteCarloCashflowGraphTooltip groups={tooltipGroups} />

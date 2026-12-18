@@ -10,7 +10,10 @@ import {
   YAxis,
 } from 'recharts';
 
-import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  chartStyle,
+  useRechartsAnimation,
+} from '#components/reports/chart-theme';
 import { Container } from '#components/reports/Container';
 import { MonteCarloHistogramTooltip } from '#components/reports/graphs/MonteCarloHistogramTooltip';
 
@@ -49,17 +52,9 @@ export function MonteCarloHistogram({
           data={data}
           margin={{ top: 15, right: 0, left: 20, bottom: 10 }}
         >
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis
-            dataKey="age"
-            tick={{ fill: theme.pageText }}
-            tickLine={{ stroke: theme.pageText }}
-          />
-          <YAxis
-            allowDecimals={false}
-            tick={{ fill: theme.pageText }}
-            tickLine={{ stroke: theme.pageText }}
-          />
+          <CartesianGrid {...chartStyle.grid} />
+          <XAxis {...chartStyle.axes} dataKey="age" />
+          <YAxis {...chartStyle.axes} allowDecimals={false} />
           {showTooltip && (
             <Tooltip
               content={

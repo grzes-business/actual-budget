@@ -1,3 +1,4 @@
+import { layout } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 
 type MonteCarloCashflowSwatchProps = {
@@ -15,7 +16,7 @@ export function MonteCarloCashflowSwatch({
       style={{
         width: size,
         height: size,
-        borderRadius: 2,
+        borderRadius: layout.radiusSm,
         flexShrink: 0,
         backgroundColor: color,
       }}

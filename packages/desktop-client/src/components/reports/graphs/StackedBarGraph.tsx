@@ -23,7 +23,11 @@ import {
 } from 'recharts';
 
 import { FinancialText } from '#components/FinancialText';
-import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  chartStyle,
+  useRechartsAnimation,
+} from '#components/reports/chart-theme';
+import { ChartTooltipLabel } from '#components/reports/ChartTooltipLabel';
 import { Container } from '#components/reports/Container';
 import { getCustomTick } from '#components/reports/getCustomTick';
 import { numberFormatterTooltip } from '#components/reports/numberFormatter';
@@ -114,11 +118,7 @@ const CustomTooltip = ({
         className={css({
           zIndex: 1000,
           pointerEvents: 'none',
-          borderRadius: 2,
-          boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-          backgroundColor: theme.menuBackground,
-          color: theme.menuItemText,
-          padding: 10,
+          ...chartStyle.tooltip,
         })}
       >
         <div>
@@ -131,14 +131,17 @@ const CustomTooltip = ({
               return (
                 <AlignedText
                   key={pay.name}
-                  left={displayName}
+                  left={
+                    <ChartTooltipLabel color={pay.color}>
+                      {displayName}
+                    </ChartTooltipLabel>
+                  }
                   right={
                     <FinancialText>
                       {format(pay.value, 'financial')}
                     </FinancialText>
                   }
                   style={{
-                    color: pay.color,
                     textDecoration:
                       tooltip === pay.name ? 'underline' : 'inherit',
                   }}
@@ -264,22 +267,17 @@ export function StackedBarGraph({
                   cursor={{ fill: 'transparent' }}
                 />
               )}
-              <XAxis
-                dataKey="date"
-                tick={{ fill: theme.pageText }}
-                tickLine={{ stroke: theme.pageText }}
-              />
-              {!compact && <CartesianGrid strokeDasharray="3 3" />}
+              <XAxis {...chartStyle.axes} dataKey="date" />
+              {!compact && <CartesianGrid {...chartStyle.grid} />}
               {!compact && (
                 <YAxis
+                  {...chartStyle.axes}
                   tickFormatter={value =>
                     getCustomTick(
                       format(value, 'financial-no-decimals'),
                       privacyMode,
                     )
                   }
-                  tick={{ fill: theme.pageText }}
-                  tickLine={{ stroke: theme.pageText }}
                   tickSize={0}
                 />
               )}

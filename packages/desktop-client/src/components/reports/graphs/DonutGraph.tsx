@@ -2,7 +2,9 @@
 import React, { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 
+import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { theme } from '@actual-app/components/theme';
+import { View } from '@actual-app/components/view';
 import type {
   balanceTypeOpType,
   DataEntity,
@@ -16,7 +18,10 @@ import type { PieSectorDataItem, PieSectorShapeProps } from 'recharts';
 
 import { FinancialText } from '#components/FinancialText';
 import { PrivacyFilter } from '#components/PrivacyFilter';
-import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  getColorScale,
+  useRechartsAnimation,
+} from '#components/reports/chart-theme';
 import { Container } from '#components/reports/Container';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
@@ -64,57 +69,30 @@ const getDonutDimensions = (
 // Color helpers
 // ---------------------------------------------------------------------------
 
-const resolveCSSVariable = (color: string): string => {
-  if (!color.startsWith('var(')) return color;
-  const inner = color.slice(4, -1).trim();
-  const varName = inner.split(',')[0].trim();
-  return getComputedStyle(document.documentElement)
-    .getPropertyValue(varName)
-    .trim();
-};
-
-const hexToRgb = (hex: string) => {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result
-    ? {
-        r: parseInt(result[1], 16),
-        g: parseInt(result[2], 16),
-        b: parseInt(result[3], 16),
-      }
-    : { r: 0, g: 0, b: 0 };
-};
-
-const shadeColor = (resolvedHex: string, percent: number): string => {
-  const { r, g, b } = hexToRgb(resolvedHex);
-  const adjust = (c: number) =>
-    Math.min(255, Math.max(0, Math.round(c + (255 - c) * percent)));
-  return `rgb(${adjust(r)}, ${adjust(g)}, ${adjust(b)})`;
-};
-
 const buildColorMap = (
   groupedData: GroupedEntity[],
   legend: LegendEntity[],
 ): Map<string, string> => {
+  const scale = getColorScale('qualitative');
   const legendById = new Map(
-    legend
-      .filter(l => l.id != null)
-      .map(l => [l.id, resolveCSSVariable(l.color)]),
+    legend.filter(l => l.id != null).map(l => [l.id, l.color]),
   );
 
-  return groupedData.reduce((acc, group) => {
+  return groupedData.reduce((acc, group, index) => {
     if (!group.id) return acc;
 
-    const groupColor = legendById.get(group.id);
-    if (!groupColor) return acc;
+    const groupColor = legendById.get(group.id) ?? scale[index % scale.length];
 
     acc.set(group.id, groupColor);
 
-    // Fix 1: capture cats once to avoid group.categories.length on undefined
     const cats = group.categories ?? [];
     cats.forEach((cat, i) => {
       if (!cat.id) return;
-      const shade = 0.15 + (i / Math.max(cats.length, 1)) * 0.5;
-      acc.set(cat.id, shadeColor(groupColor, shade));
+      const shade = 15 + (i / cats.length) * 50;
+      acc.set(
+        cat.id,
+        `color-mix(in srgb, ${groupColor}, ${theme.cardBackground} ${shade}%)`,
+      );
     });
 
     return acc;
@@ -190,7 +168,7 @@ const ActiveShapeMobile = ({
           x={cx + chartOuterRadius * Math.cos(-RADIAN * 330) + 10}
           y={ey}
           textAnchor="start"
-          fill="#999"
+          fill={theme.pageTextLight}
         >
           {`${(percent * 100).toFixed(2)}%`}
         </text>
@@ -294,13 +272,115 @@ const ActiveShapeDesktop = ({
         >
           {format(value, 'financial')}
         </FinancialText>
-        <text x={labelX} y={ey} dy={36} textAnchor={textAnchor} fill="#999">
+        <text
+          x={labelX}
+          y={ey}
+          dy={36}
+          textAnchor={textAnchor}
+          fill={theme.pageTextLight}
+        >
           {`(${(percent * 100).toFixed(2)}%)`}
         </text>
       </PrivacyFilter>
     </g>
   );
 };
+
+function CenteredActiveShape({
+  shape,
+  fill,
+  name,
+  centerRadius,
+  expandInward,
+}: {
+  shape: PieSectorShapeProps;
+  fill: string;
+  name: string;
+  centerRadius: number;
+  expandInward: boolean;
+}) {
+  const format = useFormat();
+  const { cx, cy, innerRadius, outerRadius, percent = 0, value } = shape;
+  const radius = expandInward ? centerRadius - 3 : centerRadius;
+  const labelWidth = radius * 1.8;
+  const labelHeight = Math.min(52, radius * 1.6);
+  const amount = format(value, 'financial');
+  const amountSize = Math.min(
+    16,
+    labelHeight * 0.34,
+    labelWidth / (amount.length * 0.62),
+  );
+
+  return (
+    <g>
+      <Sector
+        {...shape}
+        fill={fill}
+        innerRadius={expandInward ? innerRadius - 3 : innerRadius}
+        outerRadius={expandInward ? outerRadius : outerRadius + 3}
+      />
+      <foreignObject
+        x={cx - labelWidth / 2}
+        y={cy - labelHeight / 2}
+        width={labelWidth}
+        height={labelHeight}
+        pointerEvents="none"
+      >
+        <View
+          style={{
+            height: '100%',
+            alignItems: 'center',
+            justifyContent: 'center',
+            lineHeight: 1.2,
+          }}
+        >
+          <span
+            style={{
+              maxWidth: '100%',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              color: fill,
+              fontSize: Math.min(12, labelHeight * 0.26),
+            }}
+          >
+            {name}
+          </span>
+          <PrivacyFilter>
+            <FinancialText
+              style={{ color: theme.pageText, fontSize: amountSize }}
+            >
+              {amount}
+            </FinancialText>
+          </PrivacyFilter>
+          <PrivacyFilter>
+            <FinancialText
+              style={{
+                color: theme.pageTextLight,
+                fontSize: Math.min(12, labelHeight * 0.26),
+              }}
+            >
+              {`${(percent * 100).toFixed(1)}%`}
+            </FinancialText>
+          </PrivacyFilter>
+        </View>
+      </foreignObject>
+    </g>
+  );
+}
+
+function getLargestSliceIndex<T>(items: T[], getValue: (item: T) => number) {
+  let largestValue = -Infinity;
+  let largestIndex = 0;
+  items.forEach((item, index) => {
+    const value = getValue(item);
+    if (value > largestValue) {
+      largestValue = value;
+      largestIndex = index;
+    }
+  });
+  return largestIndex;
+}
 
 // ---------------------------------------------------------------------------
 // Custom label
@@ -358,6 +438,7 @@ export function DonutGraph({
   showTooltip = true,
 }: DonutGraphProps) {
   const animationProps = useRechartsAnimation({ animationDuration: 500 });
+  const { isNarrowWidth } = useResponsive();
 
   const yAxis = groupBy === 'Interval' ? 'date' : 'name';
   const splitData = groupBy === 'Interval' ? 'intervalData' : 'data';
@@ -374,9 +455,13 @@ export function DonutGraph({
     return obj[balanceTypeOp];
   };
 
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [activeGroupIndex, setActiveGroupIndex] = useState(0);
-  const [activeCategoryIndex, setActiveCategoryIndex] = useState(0);
+  const [hoveredIndex, setActiveIndex] = useState<number | null>(null);
+  const [hoveredGroupIndex, setActiveGroupIndex] = useState<number | null>(
+    null,
+  );
+  const [hoveredCategoryIndex, setActiveCategoryIndex] = useState<
+    number | null
+  >(null);
   const [activeRing, setActiveRing] = useState<'group' | 'category'>(
     'category',
   );
@@ -421,13 +506,65 @@ export function DonutGraph({
     [isCategoryGroup, data.groupedData, data.legend],
   );
 
+  const slices = data[splitData] ?? [];
+  const scale = getColorScale('qualitative');
+  const useFirstSlice = isNarrowWidth || isTouchDevice();
+  const activeIndex =
+    hoveredIndex ?? (useFirstSlice ? 0 : getLargestSliceIndex(slices, getVal));
+  const activeGroupIndex =
+    hoveredGroupIndex ??
+    (useFirstSlice ? 0 : getLargestSliceIndex(adjustedGroupData, getVal));
+  const activeCategoryIndex =
+    hoveredCategoryIndex ??
+    (useFirstSlice ? 0 : getLargestSliceIndex(flatCategories, getVal));
+
   return (
     <Container style={style}>
       {(width, height) => {
-        const { chartInnerRadius, chartMidRadius, chartOuterRadius, compact } =
-          getDonutDimensions(width, height, isCategoryGroup);
+        const {
+          chartInnerRadius: originalInnerRadius,
+          chartMidRadius,
+          chartOuterRadius,
+          compact,
+        } = getDonutDimensions(width, height, isCategoryGroup);
+        const chartInnerRadius =
+          isNarrowWidth || isCategoryGroup
+            ? originalInnerRadius
+            : Math.min(width, height) * 0.3;
 
         const showActiveShape = width >= 220 && height >= 130;
+        const renderShape = (
+          shape: PieSectorShapeProps,
+          fill: string,
+          isActive: boolean,
+          expandInward: boolean,
+        ) => {
+          if (!isActive || !showActiveShape) {
+            return <Sector {...shape} fill={fill} />;
+          }
+          if (!isNarrowWidth) {
+            return (
+              <CenteredActiveShape
+                shape={shape}
+                fill={fill}
+                name={String(shape.name ?? '')}
+                centerRadius={chartInnerRadius}
+                expandInward={expandInward}
+              />
+            );
+          }
+          const ActiveShape = compact ? ActiveShapeMobile : ActiveShapeDesktop;
+          return (
+            <ActiveShape
+              {...(shape as unknown as ActiveShapeProps)}
+              fill={fill}
+              expandInward={expandInward || (compact && !isCategoryGroup)}
+              chartInnerRadius={chartInnerRadius}
+              chartMidRadius={chartMidRadius}
+              chartOuterRadius={chartOuterRadius}
+            />
+          );
+        };
 
         // ---------------------------------------------------------------
         // Two-ring concentric donut (CategoryGroup mode)
@@ -450,6 +587,7 @@ export function DonutGraph({
                     {...animationProps}
                     animationBegin={100}
                     data={adjustedGroupData}
+                    stroke={theme.cardBackground}
                     innerRadius={chartInnerRadius}
                     outerRadius={chartMidRadius}
                     startAngle={90}
@@ -459,31 +597,10 @@ export function DonutGraph({
                       const item = adjustedGroupData[index];
                       const fill =
                         colorMap.get(item?.id ?? item?.name ?? '') ??
-                        props.fill;
+                        scale[index % scale.length];
                       const isActive =
                         activeRing === 'group' && index === activeGroupIndex;
-                      if (isActive && showActiveShape) {
-                        return compact ? (
-                          <ActiveShapeMobile
-                            {...(props as unknown as ActiveShapeProps)}
-                            fill={fill}
-                            expandInward
-                            chartInnerRadius={chartInnerRadius}
-                            chartMidRadius={chartMidRadius}
-                            chartOuterRadius={chartOuterRadius}
-                          />
-                        ) : (
-                          <ActiveShapeDesktop
-                            {...(props as unknown as ActiveShapeProps)}
-                            fill={fill}
-                            expandInward
-                            chartInnerRadius={chartInnerRadius}
-                            chartMidRadius={chartMidRadius}
-                            chartOuterRadius={chartOuterRadius}
-                          />
-                        );
-                      }
-                      return <Sector {...props} fill={fill} />;
+                      return renderShape(props, fill, isActive, true);
                     }}
                     onMouseLeave={() => setPointer('')}
                     onMouseEnter={(_, index) => {
@@ -527,6 +644,7 @@ export function DonutGraph({
                     {...animationProps}
                     animationBegin={100}
                     data={flatCategories}
+                    stroke={theme.cardBackground}
                     innerRadius={chartMidRadius}
                     outerRadius={chartOuterRadius}
                     startAngle={90}
@@ -540,32 +658,11 @@ export function DonutGraph({
                       const item = flatCategories[index];
                       const fill =
                         colorMap.get(item?.id ?? item?.name ?? '') ??
-                        props.fill;
+                        scale[index % scale.length];
                       const isActive =
                         activeRing === 'category' &&
                         index === activeCategoryIndex;
-                      if (isActive && showActiveShape) {
-                        return compact ? (
-                          <ActiveShapeMobile
-                            {...(props as unknown as ActiveShapeProps)}
-                            fill={fill}
-                            expandInward={false}
-                            chartInnerRadius={chartInnerRadius}
-                            chartMidRadius={chartMidRadius}
-                            chartOuterRadius={chartOuterRadius}
-                          />
-                        ) : (
-                          <ActiveShapeDesktop
-                            {...(props as unknown as ActiveShapeProps)}
-                            fill={fill}
-                            expandInward={false}
-                            chartInnerRadius={chartInnerRadius}
-                            chartMidRadius={chartMidRadius}
-                            chartOuterRadius={chartOuterRadius}
-                          />
-                        );
-                      }
-                      return <Sector {...props} fill={fill} />;
+                      return renderShape(props, fill, isActive, false);
                     }}
                     onMouseLeave={() => setPointer('')}
                     onMouseEnter={(_, index) => {
@@ -626,7 +723,8 @@ export function DonutGraph({
                   nameKey={yAxis}
                   {...animationProps}
                   animationBegin={100}
-                  data={data[splitData]?.map(item => ({ ...item })) ?? []}
+                  data={slices.map(item => ({ ...item }))}
+                  stroke={theme.cardBackground}
                   innerRadius={chartInnerRadius}
                   labelLine={false}
                   label={e =>
@@ -636,31 +734,15 @@ export function DonutGraph({
                   endAngle={-270}
                   shape={(props: PieSectorShapeProps) => {
                     const { index } = props;
-                    // Fix 3: optional chain data.legend to guard against undefined
-                    const fill = data.legend?.[index]?.color ?? props.fill;
-                    const isActive = index === activeIndex;
-                    if (isActive && showActiveShape) {
-                      return compact ? (
-                        <ActiveShapeMobile
-                          {...(props as unknown as ActiveShapeProps)}
-                          fill={fill}
-                          expandInward
-                          chartInnerRadius={chartInnerRadius}
-                          chartMidRadius={chartMidRadius}
-                          chartOuterRadius={chartOuterRadius}
-                        />
-                      ) : (
-                        <ActiveShapeDesktop
-                          {...(props as unknown as ActiveShapeProps)}
-                          fill={fill}
-                          expandInward={false}
-                          chartInnerRadius={chartInnerRadius}
-                          chartMidRadius={chartMidRadius}
-                          chartOuterRadius={chartOuterRadius}
-                        />
-                      );
-                    }
-                    return <Sector {...props} fill={fill} />;
+                    const fill =
+                      data.legend?.[index]?.color ??
+                      scale[index % scale.length];
+                    return renderShape(
+                      props,
+                      fill,
+                      index === activeIndex,
+                      false,
+                    );
                   }}
                   onMouseLeave={() => setPointer('')}
                   onMouseEnter={(_, index) => {

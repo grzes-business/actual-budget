@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { theme } from '@actual-app/components/theme';
+import { layout, theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import { css, keyframes } from '@emotion/css';
 
@@ -12,7 +12,7 @@ const pulse = keyframes({
 });
 
 const cellBase = {
-  borderRadius: 4,
+  borderRadius: layout.radiusSm,
   backgroundColor: theme.calendarCellBackground,
 };
 

@@ -37,7 +37,7 @@ export function SummaryNumber({
 
   displayAmount += suffix;
 
-  const fontSize = `min(${(FONT_SIZE_SCALE_FACTOR * 100) / displayAmount.length}cqi, calc(100cqb - ${CONTAINER_MARGIN * 2}px))`;
+  const fontSize = `min(2.75rem, ${(FONT_SIZE_SCALE_FACTOR * 100) / displayAmount.length}cqi, calc(100cqb - ${CONTAINER_MARGIN * 2}px))`;
 
   return (
     <>
@@ -63,16 +63,18 @@ export function SummaryNumber({
             containerType: 'size',
             margin: `${CONTAINER_MARGIN}px 0`,
             justifyContent: 'center',
-            color: !isNumericValue
-              ? theme.reportsNumberNeutral
-              : value === 0
-                ? theme.reportsNumberNeutral
+            color:
+              !isNumericValue || value === 0
+                ? theme.pageText
                 : value < 0
-                  ? theme.reportsNumberNegative
-                  : theme.reportsNumberPositive,
+                  ? theme.numberNegative
+                  : theme.numberPositive,
           }}
         >
-          <FinancialText aria-hidden="true" style={{ fontSize, lineHeight: 1 }}>
+          <FinancialText
+            aria-hidden="true"
+            style={{ fontSize, fontWeight: 400, lineHeight: 1 }}
+          >
             <PrivacyFilter>{displayAmount}</PrivacyFilter>
           </FinancialText>
         </View>

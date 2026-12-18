@@ -14,7 +14,10 @@ import {
   YAxis,
 } from 'recharts';
 
-import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  chartStyle,
+  useRechartsAnimation,
+} from '#components/reports/chart-theme';
 import { Container } from '#components/reports/Container';
 import { usePrivacyMode } from '#hooks/usePrivacyMode';
 
@@ -39,11 +42,7 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
         className={css({
           zIndex: 1000,
           pointerEvents: 'none',
-          borderRadius: 2,
-          boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-          backgroundColor: theme.menuBackground,
-          color: theme.menuItemText,
-          padding: 10,
+          ...chartStyle.tooltip,
         })}
       >
         <div style={{ marginBottom: 5 }}>
@@ -127,25 +126,26 @@ export function AgeOfMoneyGraph({
                 </linearGradient>
               </defs>
               {!compact && (
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid {...chartStyle.grid} vertical={false} />
               )}
               {!compact && (
                 <XAxis
+                  {...chartStyle.axes}
                   dataKey="date"
-                  tick={{ fill: theme.reportsLabel, fontSize: 12 }}
-                  tickLine={{ stroke: theme.reportsLabel }}
+                  tick={{ ...chartStyle.axes.tick, fontSize: 12 }}
                 />
               )}
               {!compact && (
                 <YAxis
+                  {...chartStyle.axes}
                   tickFormatter={value => (privacyMode ? '•••' : `${value}d`)}
-                  tick={{ fill: theme.reportsLabel, fontSize: 12 }}
-                  tickLine={{ stroke: theme.reportsLabel }}
+                  tick={{ ...chartStyle.axes.tick, fontSize: 12 }}
                   domain={[0, yAxisMax]}
                 />
               )}
               {showTooltip && (
                 <Tooltip
+                  cursor={chartStyle.cursor}
                   content={<CustomTooltip />}
                   isAnimationActive={false}
                 />
@@ -171,7 +171,11 @@ export function AgeOfMoneyGraph({
                 fill={`url(#${gradientId})`}
                 fillOpacity={1}
                 dot={!compact && data.length <= 90}
-                activeDot={{ r: 6, fill: theme.reportsChartFill }}
+                activeDot={{
+                  ...chartStyle.activeDot,
+                  r: 6,
+                  fill: theme.reportsChartFill,
+                }}
                 {...animationProps}
               />
             </AreaChart>

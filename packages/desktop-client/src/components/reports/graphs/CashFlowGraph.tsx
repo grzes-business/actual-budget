@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { CSSProperties } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans } from 'react-i18next';
 
 import { AlignedText } from '@actual-app/components/aligned-text';
 import { theme } from '@actual-app/components/theme';
@@ -18,7 +18,11 @@ import {
 } from 'recharts';
 
 import { FinancialText } from '#components/FinancialText';
-import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  chartStyle,
+  useRechartsAnimation,
+} from '#components/reports/chart-theme';
+import { ChartTooltipLabel } from '#components/reports/ChartTooltipLabel';
 import { Container } from '#components/reports/Container';
 import { useFormat } from '#hooks/useFormat';
 import type { FormatType } from '#hooks/useFormat';
@@ -52,7 +56,6 @@ function CustomTooltip({
   format,
 }: CustomTooltipProps) {
   const locale = useLocale();
-  const { t } = useTranslation();
 
   if (!active || !payload || !Array.isArray(payload) || !payload[0]) {
     return null;
@@ -64,11 +67,7 @@ function CustomTooltip({
     <div
       className={css({
         pointerEvents: 'none',
-        borderRadius: 2,
-        boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-        backgroundColor: theme.menuBackground,
-        color: theme.menuItemText,
-        padding: 10,
+        ...chartStyle.tooltip,
       })}
     >
       <div>
@@ -81,13 +80,21 @@ function CustomTooltip({
         </div>
         <div style={{ lineHeight: 1.5 }}>
           <AlignedText
-            left={t('Income:')}
+            left={
+              <ChartTooltipLabel color={theme.reportsNumberPositive}>
+                <Trans>Income:</Trans>
+              </ChartTooltipLabel>
+            }
             right={
               <FinancialText>{format(data.income, 'financial')}</FinancialText>
             }
           />
           <AlignedText
-            left={t('Expenses:')}
+            left={
+              <ChartTooltipLabel color={theme.reportsNumberNegative}>
+                <Trans>Expenses:</Trans>
+              </ChartTooltipLabel>
+            }
             right={
               <FinancialText>
                 {format(data.expenses, 'financial')}
@@ -95,7 +102,7 @@ function CustomTooltip({
             }
           />
           <AlignedText
-            left={t('Change:')}
+            left={<Trans>Change:</Trans>}
             right={
               <FinancialText as="strong">
                 {format(data.income + data.expenses, 'financial')}
@@ -104,7 +111,7 @@ function CustomTooltip({
           />
           {data.transfers !== 0 && (
             <AlignedText
-              left={t('Transfers:')}
+              left={<Trans>Transfers:</Trans>}
               right={
                 <FinancialText>
                   {format(data.transfers, 'financial')}
@@ -113,7 +120,11 @@ function CustomTooltip({
             />
           )}
           <AlignedText
-            left={t('Balance:')}
+            left={
+              <ChartTooltipLabel color={theme.pageTextLight}>
+                <Trans>Balance:</Trans>
+              </ChartTooltipLabel>
+            }
             right={
               <FinancialText>{format(data.balance, 'financial')}</FinancialText>
             }
@@ -167,10 +178,10 @@ export function CashFlowGraph({
           stackOffset="sign"
           data={data}
         >
-          <CartesianGrid strokeDasharray="3 3" vertical={false} />
+          <CartesianGrid {...chartStyle.grid} vertical={false} />
           <XAxis
+            {...chartStyle.axes}
             dataKey="date"
-            tick={{ fill: theme.reportsLabel }}
             tickFormatter={x => {
               return d.format(x, isConcise ? "MMM ''yy" : 'MMM d', {
                 locale,
@@ -179,7 +190,7 @@ export function CashFlowGraph({
             minTickGap={50}
           />
           <YAxis
-            tick={{ fill: theme.reportsLabel }}
+            {...chartStyle.axes}
             tickCount={8}
             tickFormatter={value =>
               privacyMode && !yAxisIsHovered
@@ -190,6 +201,7 @@ export function CashFlowGraph({
             onMouseLeave={() => setYAxisIsHovered(false)}
           />
           <Tooltip
+            cursor={chartStyle.cursor}
             labelFormatter={label => {
               if (typeof label !== 'string') {
                 return label;
@@ -202,7 +214,7 @@ export function CashFlowGraph({
             isAnimationActive={false}
           />
 
-          <ReferenceLine y={0} stroke="#000" />
+          <ReferenceLine y={0} stroke={theme.pageTextLight} />
           <Bar
             dataKey="income"
             stackId="a"
@@ -218,6 +230,7 @@ export function CashFlowGraph({
             {...animationProps}
           />
           <Line
+            activeDot={chartStyle.activeDot}
             type="monotone"
             dataKey="balance"
             dot={false}

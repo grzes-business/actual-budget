@@ -17,7 +17,11 @@ import {
 } from 'recharts';
 
 import { FinancialText } from '#components/FinancialText';
-import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  chartStyle,
+  useRechartsAnimation,
+} from '#components/reports/chart-theme';
+import { ChartTooltipLabel } from '#components/reports/ChartTooltipLabel';
 import { Container } from '#components/reports/Container';
 import { numberFormatterTooltip } from '#components/reports/numberFormatter';
 import { useFormat } from '#hooks/useFormat';
@@ -71,11 +75,7 @@ const CustomTooltip = ({
         className={css({
           zIndex: 1000,
           pointerEvents: 'none',
-          borderRadius: 2,
-          boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-          backgroundColor: theme.menuBackground,
-          color: theme.menuItemText,
-          padding: 10,
+          ...chartStyle.tooltip,
         })}
       >
         <div>
@@ -95,7 +95,11 @@ const CustomTooltip = ({
           <div style={{ lineHeight: 1.5 }}>
             {payload[0].payload.months[compare]?.cumulative ? (
               <AlignedText
-                left={t('Compare:')}
+                left={
+                  <ChartTooltipLabel color={theme.reportsChartFill}>
+                    <Trans>Compare:</Trans>
+                  </ChartTooltipLabel>
+                }
                 right={
                   <FinancialText>
                     {format(
@@ -109,11 +113,13 @@ const CustomTooltip = ({
             {['cumulative'].includes(balanceTypeOp) && (
               <AlignedText
                 left={
-                  selection === 'average'
-                    ? t('Average:')
-                    : selection === 'budget'
-                      ? t('Budgeted:')
-                      : t('To:')
+                  <ChartTooltipLabel color={theme.reportsGray}>
+                    {selection === 'average'
+                      ? t('Average:')
+                      : selection === 'budget'
+                        ? t('Budgeted:')
+                        : t('To:')}
+                  </ChartTooltipLabel>
                 }
                 right={
                   <FinancialText>
@@ -250,26 +256,22 @@ export function SpendingGraph({
               }}
             >
               {compact ? null : (
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid {...chartStyle.grid} vertical={false} />
               )}
               {compact ? null : (
-                <XAxis
-                  dataKey={val => getDate(val)}
-                  tick={{ fill: theme.pageText }}
-                  tickLine={{ stroke: theme.pageText }}
-                />
+                <XAxis {...chartStyle.axes} dataKey={val => getDate(val)} />
               )}
               {compact ? null : (
                 <YAxis
+                  {...chartStyle.axes}
                   dataKey={val => getVal(val, maxYAxis ? compare : selection)}
                   domain={[0, 'auto']}
                   tickFormatter={tickFormatter}
-                  tick={{ fill: theme.pageText }}
-                  tickLine={{ stroke: theme.pageText }}
                   tickSize={0}
                 />
               )}
               <Tooltip
+                cursor={chartStyle.cursor}
                 content={
                   <CustomTooltip
                     balanceTypeOp={balanceTypeOp}
@@ -314,6 +316,7 @@ export function SpendingGraph({
                 type="linear"
                 dot={false}
                 activeDot={{
+                  ...chartStyle.activeDot,
                   fill: theme.reportsChartFill,
                   fillOpacity: 1,
                   r: 10,

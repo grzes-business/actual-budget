@@ -23,7 +23,10 @@ import {
 import type { LabelProps } from 'recharts';
 
 import { FinancialText } from '#components/FinancialText';
-import { useRechartsAnimation } from '#components/reports/chart-theme';
+import {
+  chartStyle,
+  useRechartsAnimation,
+} from '#components/reports/chart-theme';
 import { Container } from '#components/reports/Container';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
@@ -69,11 +72,7 @@ const CustomTooltip = ({
         className={css({
           zIndex: 1000,
           pointerEvents: 'none',
-          borderRadius: 2,
-          boxShadow: '0 1px 6px rgba(0, 0, 0, .20)',
-          backgroundColor: theme.menuBackground,
-          color: theme.menuItemText,
-          padding: 10,
+          ...chartStyle.tooltip,
         })}
       >
         <div>
@@ -284,30 +283,24 @@ export function AreaGraph({
               }}
             >
               {compact ? null : (
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid {...chartStyle.grid} vertical={false} />
               )}
-              {compact ? null : (
-                <XAxis
-                  dataKey="date"
-                  tick={{ fill: theme.pageText }}
-                  tickLine={{ stroke: theme.pageText }}
-                />
-              )}
+              {compact ? null : <XAxis {...chartStyle.axes} dataKey="date" />}
               {compact ? null : (
                 <YAxis
+                  {...chartStyle.axes}
                   dataKey={balanceTypeOp}
                   domain={[
                     viewLabels ? labelsMin : 'auto',
                     viewLabels ? labelsMax : 'auto',
                   ]}
                   tickFormatter={tickFormatter}
-                  tick={{ fill: theme.pageText }}
-                  tickLine={{ stroke: theme.pageText }}
                   tickSize={0}
                 />
               )}
               {showTooltip && (
                 <Tooltip
+                  cursor={chartStyle.cursor}
                   content={
                     <CustomTooltip
                       balanceTypeOp={balanceTypeOp}
@@ -360,6 +353,7 @@ export function AreaGraph({
                 type="linear"
                 dot={false}
                 activeDot={{
+                  ...chartStyle.activeDot,
                   r: pointer && !compact ? 8 : 3,
                   onMouseEnter: () => setPointer('pointer'),
                   onMouseLeave: () => setPointer(''),
