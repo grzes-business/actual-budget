@@ -15,6 +15,7 @@ import {
   DEFAULT_LAYOUT,
   DEFAULT_SEEDS,
   generateThemeCss,
+  parseInstalledTheme,
   parseSavedCustomThemes,
   SEED_KEYS,
   serializeInstalledTheme,
@@ -44,8 +45,8 @@ export function ThemeCreatorPanel({
 }: ThemeCreatorPanelProps) {
   const { t } = useTranslation();
   const [savedJson, setSavedJson] = useGlobalPref('savedCustomThemes');
-  const [, setLightJson] = useGlobalPref('installedCustomLightTheme');
-  const [, setDarkJson] = useGlobalPref('installedCustomDarkTheme');
+  const [lightJson, setLightJson] = useGlobalPref('installedCustomLightTheme');
+  const [darkJson, setDarkJson] = useGlobalPref('installedCustomDarkTheme');
   const [name, setName] = useState(editing?.name ?? '');
   const [base, setBase] = useState<'light' | 'dark'>(editing?.mode ?? mode);
   const [seeds, setSeeds] = useState<ThemeSeeds>(
@@ -126,8 +127,14 @@ export function ThemeCreatorPanel({
     });
     if (base === 'dark') {
       setDarkJson(installed);
+      if (parseInstalledTheme(lightJson)?.id === id) {
+        setLightJson(serializeInstalledTheme(null));
+      }
     } else {
       setLightJson(installed);
+      if (parseInstalledTheme(darkJson)?.id === id) {
+        setDarkJson(serializeInstalledTheme(null));
+      }
     }
     onClose();
   }
@@ -250,7 +257,8 @@ export function ThemeCreatorPanel({
               padding: '4px 8px',
               background: theme.tableHeaderBackground,
               color: theme.tableHeaderText,
-              textTransform: 'var(--table-header-transform)' as never,
+              textTransform:
+                shape.headers === 'uppercase' ? 'uppercase' : 'none',
               fontSize: layout.tableHeaderSize,
               letterSpacing: layout.tableHeaderTracking,
             }}

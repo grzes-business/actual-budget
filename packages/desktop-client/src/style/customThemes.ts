@@ -1188,7 +1188,7 @@ export const TOKEN_ROLES: Record<ThemeColorKey, Role> = {
   calendarBackground: 'surface',
   calendarItemText: 'text',
   calendarItemBackground: 'surface',
-  calendarSelectedBackground: 'accent',
+  calendarSelectedBackground: 'selected',
   datePickerRangeBackground: 'selected',
   noticeBackground: 'positiveTint',
   noticeBackgroundLight: 'positiveTint',
@@ -1345,8 +1345,8 @@ export function generateThemeCss({
   layout: ThemeLayout;
 }): string {
   const palette = buildPalette(seeds);
-  const lines = (Object.keys(TOKEN_ROLES) as ThemeColorKey[]).map(
-    key => `  --color-${key}: ${palette[TOKEN_ROLES[key]]};`,
+  const lines = Object.entries(TOKEN_ROLES).map(
+    ([key, role]) => `  --color-${key}: ${palette[role]};`,
   );
   const radius = Math.max(0, Math.min(12, Math.round(layout.radius)));
   const upper = layout.headers === 'uppercase';
