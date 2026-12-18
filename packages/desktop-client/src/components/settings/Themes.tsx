@@ -8,14 +8,20 @@ import { Select } from '@actual-app/components/select';
 import { theme as themeStyle } from '@actual-app/components/theme';
 import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
-import type { DarkTheme, Theme } from '@actual-app/core/types/prefs';
+import type {
+  DarkTheme,
+  LightTheme,
+  Theme,
+} from '@actual-app/core/types/prefs';
 import { css } from '@emotion/css';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 import {
   darkThemeOptions,
+  lightThemeOptions,
   themeOptions,
   usePreferredDarkTheme,
+  usePreferredLightTheme,
   useTheme,
 } from '#style';
 import {
@@ -41,6 +47,7 @@ type InstallerState = {
 export function ThemeSettings() {
   const { t } = useTranslation();
   const [theme, switchTheme] = useTheme();
+  const [lightTheme, switchLightTheme] = usePreferredLightTheme();
   const [darkTheme, switchDarkTheme] = usePreferredDarkTheme();
   const [showInstaller, setShowInstaller] = useState<InstallerState>(null);
   const showInstallerRef = useRef<InstallerState>(null);
@@ -79,7 +86,7 @@ export function ThemeSettings() {
 
   const buildLightOptions = useCallback(() => {
     const options: Array<readonly [string, string] | typeof Menu.line> = [
-      ['light', t('Light')],
+      ...lightThemeOptions,
     ];
     if (installedCustomLightTheme) {
       options.push([
@@ -139,11 +146,12 @@ export function ThemeSettings() {
         setShowInstaller({ slot: 'light', catalogMode: 'light' });
         return;
       }
-      if (value === 'light') {
+      if (!value.startsWith('custom-light:')) {
         setInstalledLightThemeJson(serializeInstalledTheme(null));
+        switchLightTheme(value as LightTheme);
       }
     },
-    [setInstalledLightThemeJson],
+    [setInstalledLightThemeJson, switchLightTheme],
   );
 
   const handleDarkThemeChange = useCallback(
@@ -250,7 +258,7 @@ export function ThemeSettings() {
               value={
                 installedCustomLightTheme
                   ? `custom-light:${installedCustomLightTheme.id}`
-                  : 'light'
+                  : lightTheme
               }
               options={buildLightOptions()}
               className={css({

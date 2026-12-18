@@ -2,7 +2,13 @@
  * Custom theme utilities: fetch, validation, and storage helpers.
  */
 
-export const BASE_THEME_OPTIONS = ['light', 'dark', 'midnight'] as const;
+export const BASE_THEME_OPTIONS = [
+  'light',
+  'dark',
+  'midnight',
+  'graphite',
+  'paper',
+] as const;
 export type BaseTheme = (typeof BASE_THEME_OPTIONS)[number];
 
 export function isBaseTheme(value: string): value is BaseTheme {
@@ -152,10 +158,96 @@ function isValidSimpleVarValue(value: string): boolean {
   return name !== '--' && !name.endsWith('-');
 }
 
+// Allowlist of safe single CSS values.
+// 1. Hex colors: #RGB, #RRGGBB, or #RRGGBBAA (3, 6, or 8 hex digits)
+const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?([0-9a-fA-F]{2})?$/;
+// 2. RGB/RGBA functions: rgb(...) or rgba(...) with simple numeric/percentage values
+const RGB_RGBA_PATTERN =
+  /^rgba?\(\s*\d+%?\s*,\s*\d+%?\s*,\s*\d+%?\s*(,\s*[\d.]+)?\s*\)$/;
+// 3. HSL/HSLA functions: hsl(...) or hsla(...) with simple numeric/percentage values
+const HSL_HSLA_PATTERN =
+  /^hsla?\(\s*\d+\s*,\s*\d+%\s*,\s*\d+%\s*(,\s*[\d.]+)?\s*\)$/;
+// 4. Length values with units: number (including decimals) followed by valid CSS unit
+const LENGTH_PATTERN =
+  /^(\d+\.?\d*|\d*\.\d+)(px|em|rem|%|vh|vw|vmin|vmax|cm|mm|in|pt|pc|ex|ch)$/;
+// 5. Unitless numbers (integers or decimals)
+const NUMBER_PATTERN = /^(\d+\.?\d*|\d*\.\d+)$/;
+// 6. CSS keywords: common safe keywords
+const KEYWORD_PATTERN =
+  /^(inherit|initial|unset|revert|transparent|none|auto|normal)$/i;
+
+function isAllowedSimpleValue(value: string): boolean {
+  return (
+    isValidSimpleVarValue(value) ||
+    HEX_COLOR_PATTERN.test(value) ||
+    RGB_RGBA_PATTERN.test(value) ||
+    HSL_HSLA_PATTERN.test(value) ||
+    LENGTH_PATTERN.test(value) ||
+    NUMBER_PATTERN.test(value) ||
+    KEYWORD_PATTERN.test(value)
+  );
+}
+
+/**
+ * Layout tokens (radius, card border/shadow, table header type) take
+ * shorthand values such as `1px solid var(--color-tableBorder)` or
+ * `0 1px 2px #9594a8`, so they accept a list of simple values instead of one.
+ */
+export const LAYOUT_TOKEN_PROPERTIES = [
+  '--radius',
+  '--radius-sm',
+  '--shadow-card',
+  '--border-card',
+  '--table-header-transform',
+  '--table-header-size',
+  '--table-header-tracking',
+] as const;
+
+const LAYOUT_KEYWORD_PATTERN =
+  /^(solid|dashed|dotted|double|inset|uppercase|lowercase|capitalize)$/i;
+
+function isLayoutTokenProperty(property: string): boolean {
+  return (LAYOUT_TOKEN_PROPERTIES as readonly string[]).includes(property);
+}
+
+/** Split a value on top-level commas and whitespace, keeping rgb(...)/var(...) intact. */
+function splitShorthandValue(value: string): string[] | null {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (const char of value) {
+    if (char === '(') depth++;
+    if (char === ')') depth--;
+    if (depth < 0) return null;
+    if (depth === 0 && (char === ',' || /\s/.test(char))) {
+      if (current) parts.push(current);
+      current = '';
+      continue;
+    }
+    current += char;
+  }
+  if (depth !== 0) return null;
+  if (current) parts.push(current);
+  return parts;
+}
+
+function isAllowedLayoutValue(value: string): boolean {
+  const parts = splitShorthandValue(value);
+  if (!parts || parts.length === 0) return false;
+  return parts.every(part => {
+    const unsigned = part.startsWith('-') ? part.slice(1) : part;
+    if (unsigned !== part) {
+      return LENGTH_PATTERN.test(unsigned) || NUMBER_PATTERN.test(unsigned);
+    }
+    return isAllowedSimpleValue(part) || LAYOUT_KEYWORD_PATTERN.test(part);
+  });
+}
+
 /**
  * Validate that a CSS property value only contains allowed content (allowlist approach).
  * Allows: colors (hex, rgb/rgba, hsl/hsla), lengths, numbers, keywords, and var(--name) only (no fallbacks).
  * Font properties (--font-*) are validated against a safe font family allowlist instead.
+ * Layout tokens accept shorthand lists of those values (see LAYOUT_TOKEN_PROPERTIES).
  */
 function validatePropertyValue(value: string, property: string): void {
   // Font properties use a dedicated validator that accepts any font name
@@ -170,43 +262,12 @@ function validatePropertyValue(value: string, property: string): void {
 
   const trimmedValue = value.trim();
 
-  if (isValidSimpleVarValue(trimmedValue)) {
+  if (isAllowedSimpleValue(trimmedValue)) {
     return;
   }
 
-  // Allowlist: Only allow specific safe CSS value patterns
-  // 1. Hex colors: #RGB, #RRGGBB, or #RRGGBBAA (3, 6, or 8 hex digits)
-  const hexColorPattern = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?([0-9a-fA-F]{2})?$/;
-
-  // 2. RGB/RGBA functions: rgb(...) or rgba(...) with simple numeric/percentage values
-  const rgbRgbaPattern =
-    /^rgba?\(\s*\d+%?\s*,\s*\d+%?\s*,\s*\d+%?\s*(,\s*[\d.]+)?\s*\)$/;
-
-  // 3. HSL/HSLA functions: hsl(...) or hsla(...) with simple numeric/percentage values
-  const hslHslaPattern =
-    /^hsla?\(\s*\d+\s*,\s*\d+%\s*,\s*\d+%\s*(,\s*[\d.]+)?\s*\)$/;
-
-  // 4. Length values with units: number (including decimals) followed by valid CSS unit
-  const lengthPattern =
-    /^(\d+\.?\d*|\d*\.\d+)(px|em|rem|%|vh|vw|vmin|vmax|cm|mm|in|pt|pc|ex|ch)$/;
-
-  // 5. Unitless numbers (integers or decimals)
-  const numberPattern = /^(\d+\.?\d*|\d*\.\d+)$/;
-
-  // 6. CSS keywords: common safe keywords
-  const keywordPattern =
-    /^(inherit|initial|unset|revert|transparent|none|auto|normal)$/i;
-
-  // Check if value matches any allowed pattern
-  if (
-    hexColorPattern.test(trimmedValue) ||
-    rgbRgbaPattern.test(trimmedValue) ||
-    hslHslaPattern.test(trimmedValue) ||
-    lengthPattern.test(trimmedValue) ||
-    numberPattern.test(trimmedValue) ||
-    keywordPattern.test(trimmedValue)
-  ) {
-    return; // Value is allowed
+  if (isLayoutTokenProperty(property) && isAllowedLayoutValue(trimmedValue)) {
+    return;
   }
 
   // If none of the allowlist patterns match, reject the value

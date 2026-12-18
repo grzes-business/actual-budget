@@ -221,6 +221,8 @@ export const theme = {
   reportsNumberNeutral: 'var(--color-reportsNumberNeutral)',
   budgetNumberPositive: 'var(--color-budgetNumberPositive)',
   budgetNumberNegative: 'var(--color-budgetNumberNegative)',
+  budgetNumberNegativeBackground:
+    'var(--color-budgetNumberNegativeBackground)',
   budgetNumberNeutral: 'var(--color-budgetNumberNeutral)',
   budgetNumberZero: 'var(--color-budgetNumberZero)',
   toBudgetPositive: 'var(--color-toBudgetPositive)',
@@ -244,4 +246,14 @@ export const theme = {
   tooltipBorder: 'var(--color-tooltipBorder)',
   calendarCellBackground: 'var(--color-calendarCellBackground)',
   overlayBackground: 'var(--color-overlayBackground)',
+};
+
+export const layout = {
+  radius: 'var(--radius)',
+  radiusSm: 'var(--radius-sm)',
+  shadowCard: 'var(--shadow-card)',
+  borderCard: 'var(--border-card)',
+  tableHeaderTransform: 'var(--table-header-transform)',
+  tableHeaderSize: 'var(--table-header-size)',
+  tableHeaderTracking: 'var(--table-header-tracking)',
 };

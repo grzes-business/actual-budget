@@ -121,8 +121,16 @@ export type LocalPrefs = Partial<{
   'bankSync.lastAutomaticRun': number;
 }>;
 
-export type Theme = 'light' | 'dark' | 'auto' | 'midnight' | string;
-export type DarkTheme = 'dark' | 'midnight';
+export type Theme =
+  | 'light'
+  | 'dark'
+  | 'auto'
+  | 'midnight'
+  | 'graphite'
+  | 'paper'
+  | string;
+export type LightTheme = 'light' | 'paper';
+export type DarkTheme = 'dark' | 'midnight' | 'graphite';
 
 // GlobalPrefs are the parsed global-store.json values
 export type GlobalPrefs = Partial<{
@@ -132,6 +140,7 @@ export type GlobalPrefs = Partial<{
   keyId?: string;
   language: string;
   theme: Theme;
+  preferredLightTheme: LightTheme;
   preferredDarkTheme: DarkTheme;
   plugins: boolean;
   pluginThemes: Record<
@@ -140,7 +149,7 @@ export type GlobalPrefs = Partial<{
       id: string;
       displayName: string;
       description?: string;
-      baseTheme?: 'light' | 'dark' | 'midnight';
+      baseTheme?: 'light' | 'dark' | 'midnight' | 'graphite' | 'paper';
       colors: Record<string, string>;
     }
   >; // Complete plugin theme metadata
@@ -176,6 +185,7 @@ export type GlobalPrefsJson = Partial<{
   'encrypt-key'?: string;
   language?: GlobalPrefs['language'];
   theme?: GlobalPrefs['theme'];
+  'preferred-light-theme'?: GlobalPrefs['preferredLightTheme'];
   'preferred-dark-theme'?: GlobalPrefs['preferredDarkTheme'];
   'installed-custom-theme'?: GlobalPrefs['installedCustomLightTheme'];
   'installed-custom-dark-theme'?: GlobalPrefs['installedCustomDarkTheme'];

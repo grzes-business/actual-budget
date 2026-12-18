@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
-import { usePreferredDarkTheme, useTheme } from '#style/theme';
+import {
+  usePreferredDarkTheme,
+  usePreferredLightTheme,
+  useTheme,
+} from '#style/theme';
 
 const VAR_STRING_REGEX = /^var\((--.*)\)$/;
 const DEFAULT_THEME_COLOR = '#5c3dbb';
@@ -14,6 +18,7 @@ const DEFAULT_THEME_COLOR = '#5c3dbb';
  */
 export function useMetaThemeColor(color?: string) {
   const [activeTheme] = useTheme();
+  const [lightThemePreference] = usePreferredLightTheme();
   const [darkThemePreference] = usePreferredDarkTheme();
   const [installedCustomLightTheme] = useGlobalPref(
     'installedCustomLightTheme',
@@ -34,6 +39,7 @@ export function useMetaThemeColor(color?: string) {
   }, [
     color,
     activeTheme,
+    lightThemePreference,
     darkThemePreference,
     installedCustomLightTheme,
     installedCustomDarkTheme,

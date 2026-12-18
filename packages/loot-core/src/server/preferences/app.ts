@@ -103,6 +103,12 @@ async function saveGlobalPrefs(prefs: GlobalPrefs) {
   if (prefs.theme !== undefined) {
     await asyncStorage.setItem('theme', prefs.theme);
   }
+  if (prefs.preferredLightTheme !== undefined) {
+    await asyncStorage.setItem(
+      'preferred-light-theme',
+      prefs.preferredLightTheme,
+    );
+  }
   if (prefs.preferredDarkTheme !== undefined) {
     await asyncStorage.setItem(
       'preferred-dark-theme',
@@ -157,6 +163,7 @@ async function loadGlobalPrefs(): Promise<GlobalPrefs> {
     'encrypt-key': encryptKey,
     language,
     theme,
+    'preferred-light-theme': preferredLightTheme,
     'preferred-dark-theme': preferredDarkTheme,
     'installed-custom-theme': installedCustomLightTheme,
     'installed-custom-dark-theme': installedCustomDarkTheme,
@@ -174,6 +181,7 @@ async function loadGlobalPrefs(): Promise<GlobalPrefs> {
     'encrypt-key',
     'language',
     'theme',
+    'preferred-light-theme',
     'preferred-dark-theme',
     'installed-custom-theme',
     'installed-custom-dark-theme',
@@ -195,11 +203,19 @@ async function loadGlobalPrefs(): Promise<GlobalPrefs> {
       theme === 'light' ||
       theme === 'dark' ||
       theme === 'auto' ||
-      theme === 'midnight'
+      theme === 'midnight' ||
+      theme === 'graphite' ||
+      theme === 'paper'
         ? theme
         : 'auto',
+    preferredLightTheme:
+      preferredLightTheme === 'light' || preferredLightTheme === 'paper'
+        ? preferredLightTheme
+        : 'light',
     preferredDarkTheme:
-      preferredDarkTheme === 'dark' || preferredDarkTheme === 'midnight'
+      preferredDarkTheme === 'dark' ||
+      preferredDarkTheme === 'midnight' ||
+      preferredDarkTheme === 'graphite'
         ? preferredDarkTheme
         : 'dark',
     installedCustomLightTheme: installedCustomLightTheme || undefined,

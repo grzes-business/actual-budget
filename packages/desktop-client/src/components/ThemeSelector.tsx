@@ -33,6 +33,8 @@ export function ThemeSelector({ style }: ThemeSelectorProps) {
     dark: SvgMoonStars,
     auto: SvgSystem,
     midnight: SvgMoonStars,
+    graphite: SvgMoonStars,
+    paper: SvgSun,
   } as const;
 
   type ThemeIconKey = keyof typeof themeIcons;
