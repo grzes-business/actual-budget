@@ -50,13 +50,17 @@ describe('SettingsNav', () => {
       .map(link => link.getAttribute('href'));
 
     expect(hrefs).toEqual([
-      '/settings/general',
+      '/settings',
+      '/settings/appearance',
+      '/settings/budget',
+      '/settings/sync',
+      '/settings/data',
+      '/settings/advanced',
+      '/settings/experimental',
       '/settings/payees',
       '/settings/tags',
       '/settings/rules',
       '/settings/bank-sync',
-      '/settings/advanced',
-      '/settings/experimental',
     ]);
   });
 
@@ -72,13 +76,17 @@ describe('SettingsNav', () => {
       .map(link => link.getAttribute('href'));
 
     expect(hrefs).toEqual([
-      '/settings/general',
+      '/settings',
+      '/settings/appearance',
+      '/settings/budget',
+      '/settings/sync',
+      '/settings/data',
+      '/settings/advanced',
+      '/settings/experimental',
       '/settings/schedules',
       '/settings/tags',
       '/settings/rules',
       '/settings/bank-sync',
-      '/settings/advanced',
-      '/settings/experimental',
     ]);
   });
 
@@ -101,6 +109,15 @@ describe('SettingsNav', () => {
     );
     expect(screen.getByRole('link', { name: 'General' })).not.toHaveAttribute(
       'aria-current',
+    );
+  });
+
+  it('marks Appearance as the active settings page', () => {
+    renderNav('/settings/appearance');
+
+    expect(screen.getByRole('link', { name: 'Appearance' })).toHaveAttribute(
+      'aria-current',
+      'page',
     );
   });
 });

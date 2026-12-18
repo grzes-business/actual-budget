@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Navigate, Outlet } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 
 import { Button } from '@actual-app/components/button';
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
@@ -193,9 +193,12 @@ function SettingsSections({ title, children }: SettingsSectionsProps) {
         maxWidth: 640,
         width: '100%',
         gap: spacing.xl,
-        paddingBottom: MOBILE_NAV_HEIGHT,
+        paddingBottom: isNarrowWidth ? MOBILE_NAV_HEIGHT : spacing.xl,
       }}
     >
+      {!isNarrowWidth && (
+        <h1 style={{ ...styles.largeText, margin: 0 }}>{title}</h1>
+      )}
       {children}
     </View>
   );
@@ -216,14 +219,15 @@ function SettingsSections({ title, children }: SettingsSectionsProps) {
 }
 
 export function SettingsIndex() {
-  const { t } = useTranslation();
   const { isNarrowWidth } = useResponsive();
+
+  return isNarrowWidth ? <MobileSettingsIndex /> : <GeneralSettings />;
+}
+
+function MobileSettingsIndex() {
+  const { t } = useTranslation();
   const [budgetName] = useMetadataPref('budgetName');
   const dispatch = useDispatch();
-
-  if (!isNarrowWidth) {
-    return <Navigate to="/settings/general" replace />;
-  }
 
   return (
     <Page header={t('Settings')}>
@@ -270,29 +274,113 @@ export function GeneralSettings() {
   const { t } = useTranslation();
   const { isNarrowWidth } = useResponsive();
   const isCurrencyExperimentalEnabled = useFeatureFlag('currency');
-  const serverURL = useServerURL();
 
   return (
     <SettingsSections title={t('General')}>
-      <About />
-      <ThemeSettings />
-      {!isNarrowWidth && <SidebarSettings />}
+      {isNarrowWidth && (
+        <>
+          <About />
+          <ThemeSettings />
+        </>
+      )}
       <FormatSettings />
       {isCurrencyExperimentalEnabled && <CurrencySettings />}
       <LanguageSettings />
-      <SettingsGroup title={t('Budget')}>
-        <BudgetTypeSettings />
-      </SettingsGroup>
-      {serverURL && (
-        <SettingsGroup title={t('Security')}>
-          <AuthSettings />
-          <EncryptionSettings />
-        </SettingsGroup>
+      {isNarrowWidth ? (
+        <>
+          <BudgetSettingsGroup />
+          <SecuritySettingsGroup />
+          <DataSettingsGroup />
+        </>
+      ) : (
+        <About />
       )}
-      <SettingsGroup title={t('Data')}>
-        {isElectron() && <Backups />}
-        <ExportBudget />
-      </SettingsGroup>
+    </SettingsSections>
+  );
+}
+
+export function AppearanceSettings() {
+  const { t } = useTranslation();
+
+  return (
+    <SettingsSections title={t('Appearance')}>
+      <ThemeSettings />
+      <SidebarSettings />
+    </SettingsSections>
+  );
+}
+
+function BudgetSettingsGroup() {
+  const { t } = useTranslation();
+
+  return (
+    <SettingsGroup title={t('Budget')}>
+      <BudgetTypeSettings />
+    </SettingsGroup>
+  );
+}
+
+export function BudgetSettings() {
+  const { t } = useTranslation();
+
+  return (
+    <SettingsSections title={t('Budget')}>
+      <BudgetSettingsGroup />
+    </SettingsSections>
+  );
+}
+
+function SecuritySettingsGroup() {
+  const { t } = useTranslation();
+  const serverURL = useServerURL();
+
+  if (!serverURL) return null;
+
+  return (
+    <SettingsGroup title={t('Security')}>
+      <AuthSettings />
+      <EncryptionSettings />
+    </SettingsGroup>
+  );
+}
+
+export function SyncSettings() {
+  const { t } = useTranslation();
+  const serverURL = useServerURL();
+
+  return (
+    <SettingsSections title={t('Sync and security')}>
+      {serverURL ? (
+        <SecuritySettingsGroup />
+      ) : (
+        <Text style={{ color: theme.settingsCardTextSubdued }}>
+          <Trans>
+            Sync and security settings are available when connected to an Actual
+            server.
+          </Trans>
+        </Text>
+      )}
+    </SettingsSections>
+  );
+}
+
+function DataSettingsGroup() {
+  const { t } = useTranslation();
+
+  return (
+    <SettingsGroup title={t('Data')}>
+      {isElectron() && <Backups />}
+      <ExportBudget />
+    </SettingsGroup>
+  );
+}
+
+export function DataSettings() {
+  const { t } = useTranslation();
+
+  return (
+    <SettingsSections title={t('Data and backups')}>
+      <DataSettingsGroup />
     </SettingsSections>
   );
 }
@@ -322,11 +410,50 @@ export function ExperimentalSettings() {
   );
 }
 
+const legacySettingsSections = new Map([
+  ['general', ''],
+  ['about', ''],
+  ['format', ''],
+  ['formatting', ''],
+  ['language', ''],
+  ['currency', ''],
+  ['appearance', 'appearance'],
+  ['theme', 'appearance'],
+  ['themes', 'appearance'],
+  ['sidebar', 'appearance'],
+  ['budget', 'budget'],
+  ['budget-type', 'budget'],
+  ['sync', 'sync'],
+  ['security', 'sync'],
+  ['sync-and-security', 'sync'],
+  ['encryption', 'sync'],
+  ['end-to-end-encryption', 'sync'],
+  ['authentication', 'sync'],
+  ['start-using', 'sync'],
+  ['data', 'data'],
+  ['data-and-backups', 'data'],
+  ['backups', 'data'],
+  ['export', 'data'],
+  ['advanced', 'advanced'],
+  ['troubleshooting', 'advanced'],
+  ['reset-budget-cache', 'advanced'],
+  ['reset-sync', 'advanced'],
+  ['repair-transactions', 'advanced'],
+  ['experimental', 'experimental'],
+  ['schedules', 'schedules'],
+  ['payees', 'payees'],
+  ['tags', 'tags'],
+  ['rules', 'rules'],
+  ['bank-sync', 'bank-sync'],
+]);
+
 export function Settings() {
-  const { t } = useTranslation();
   const { isNarrowWidth } = useResponsive();
+  const { pathname, search, hash, state } = useLocation();
+  const contentRef = useRef<HTMLDivElement>(null);
   const dispatch = useDispatch();
   const isCurrencyExperimentalEnabled = useFeatureFlag('currency');
+  const currentPath = pathname.replace(/\/$/, '');
 
   useEffect(() => {
     const unlisten = listen('prefs-updated', () => {
@@ -343,25 +470,73 @@ export function Settings() {
     }
   }, [dispatch, isCurrencyExperimentalEnabled]);
 
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+    content.scrollTop = 0;
+    const target = document.getElementById(hash.slice(1));
+    if (target && content.contains(target)) {
+      target.scrollIntoView({ block: 'nearest' });
+    }
+  }, [pathname, hash]);
+
   if (isNarrowWidth) {
+    if (
+      currentPath === '/settings/appearance' ||
+      currentPath === '/settings/budget' ||
+      currentPath === '/settings/sync' ||
+      currentPath === '/settings/data'
+    ) {
+      return (
+        <Navigate
+          to={{ pathname: '/settings/general', search, hash }}
+          state={state}
+          replace
+        />
+      );
+    }
     return <Outlet />;
   }
 
+  if (currentPath === '/settings' || currentPath === '/settings/general') {
+    const anchor = hash.slice(1).toLowerCase();
+    const section = legacySettingsSections.get(anchor);
+    if (section !== undefined || currentPath === '/settings/general') {
+      return (
+        <Navigate
+          to={{
+            pathname: section ? `/settings/${section}` : '/settings',
+            search,
+            hash: section !== undefined && anchor !== 'start-using' ? '' : hash,
+          }}
+          state={state}
+          replace
+        />
+      );
+    }
+  }
+
   return (
-    <Page header={t('Settings')}>
+    <View
+      style={{
+        ...styles.page,
+        flexDirection: 'row',
+        backgroundColor: theme.pageBackground,
+      }}
+    >
+      <SettingsNav />
       <View
+        ref={contentRef}
+        role="main"
         style={{
-          flexDirection: 'row',
           flex: 1,
-          gap: spacing.xl,
-          paddingTop: 10,
+          minWidth: 0,
+          overflowY: 'auto',
+          padding: `${spacing.lg}px ${spacing.xl}px 0`,
         }}
       >
-        <SettingsNav />
-        <View style={{ flex: 1, overflowY: 'auto' }}>
-          <Outlet />
-        </View>
+        <Outlet />
       </View>
-    </Page>
+    </View>
   );
 }

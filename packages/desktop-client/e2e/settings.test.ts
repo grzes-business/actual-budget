@@ -27,10 +27,69 @@ test.describe('Settings', () => {
   });
 
   test('checks the page visuals', async () => {
+    await settingsPage.goToSection('Appearance');
     await expect(page).toMatchThemeScreenshots();
   });
 
+  test('shows settings in their own sections', async () => {
+    await expect(page.getByRole('heading', { name: 'General' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Formatting' }),
+    ).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Themes' })).toHaveCount(0);
+
+    await settingsPage.settingsNav
+      .getByRole('link', { name: 'General' })
+      .focus();
+    await page.keyboard.press('Tab');
+    await expect(
+      settingsPage.settingsNav.getByRole('link', { name: 'Appearance' }),
+    ).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/settings\/appearance$/);
+    await expect(page.getByRole('heading', { name: 'Themes' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sidebar' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Formatting' })).toHaveCount(
+      0,
+    );
+
+    await settingsPage.goToSection('Budget');
+    await expect(settingsPage.switchBudgetTypeButton).toBeVisible();
+
+    await settingsPage.goToSection('Sync and security');
+    await expect(
+      page.getByText(
+        'Sync and security settings are available when connected to an Actual server.',
+      ),
+    ).toBeVisible();
+
+    await settingsPage.goToSection('Data and backups');
+    await expect(settingsPage.exportDataButton).toBeVisible();
+
+    await settingsPage.goToSection('Advanced');
+    await expect(
+      page.getByRole('button', { name: 'Reset budget cache' }),
+    ).toBeVisible();
+  });
+
+  test('redirects old settings bookmarks to the new sections', async () => {
+    for (const [url, destination] of [
+      ['/settings/general', '/settings'],
+      ['/settings#themes', '/settings/appearance'],
+      [
+        '/settings/general?source=bookmark#budget',
+        '/settings/budget?source=bookmark',
+      ],
+      ['/settings#backups', '/settings/data'],
+      ['/settings/general#troubleshooting', '/settings/advanced'],
+    ]) {
+      await page.goto(url);
+      await expect(page).toHaveURL(destination);
+    }
+  });
+
   test('remembers the light and dark themes used by System default', async () => {
+    await settingsPage.goToSection('Appearance');
     await page.emulateMedia({ colorScheme: 'light' });
     const themeButton = (name: string) =>
       page.getByRole('button', { name, exact: true });
@@ -77,6 +136,7 @@ test.describe('Settings', () => {
   });
 
   test('moves pages between the sidebar and settings', async () => {
+    await settingsPage.goToSection('Appearance');
     const payeesToggle = settingsPage.settings.locator(
       'label[for="toggle-sidebar-item-payees"]',
     );
@@ -112,6 +172,7 @@ test.describe('Settings', () => {
   });
 
   test('keeps the global CSS override readable after switching themes', async () => {
+    await settingsPage.goToSection('Appearance');
     await page.setViewportSize({ width: 1024, height: 900 });
     await page.route('**/customThemeCatalog.json', route =>
       route.fulfill({
@@ -164,7 +225,10 @@ test.describe('Settings', () => {
     for (const width of [1024, 800, 375]) {
       await page.setViewportSize({ width, height: 900 });
       if (width === 375) {
-        await expect(page.getByRole('navigation')).toBeVisible();
+        await expect(page).toHaveURL(/\/settings\/general$/);
+        await expect(
+          page.getByRole('heading', { name: 'General' }),
+        ).toBeVisible();
       }
       await indicator.scrollIntoViewIfNeeded();
       await page.screenshot({
