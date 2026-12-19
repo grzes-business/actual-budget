@@ -11,11 +11,12 @@ import {
 import { Menu } from '@actual-app/components/menu';
 import { Popover } from '@actual-app/components/popover';
 import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
+import { layout, theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
+import { useEnvelopeBudget } from './envelope/EnvelopeBudgetContext';
 import { RenderMonths } from './RenderMonths';
 import { getScrollbarWidth } from './util';
 
@@ -33,6 +34,7 @@ export const BudgetTotals = memo(function BudgetTotals({
   collapseAllCategories,
 }: BudgetTotalsProps) {
   const { t } = useTranslation();
+  const { calmLayout, toggleCalmLayout } = useEnvelopeBudget();
   const [categoryExpandedStatePref, setCategoryExpandedStatePref] =
     useGlobalPref('categoryExpandedState');
   const categoryExpandedState = categoryExpandedStatePref ?? 0;
@@ -63,13 +65,15 @@ export const BudgetTotals = memo(function BudgetTotals({
     <View
       data-testid="budget-totals"
       style={{
-        backgroundColor: theme.budgetCurrentMonth, //use budget colors, not generic table colors
+        backgroundColor: calmLayout
+          ? theme.pageBackground
+          : theme.budgetCurrentMonth,
         flexDirection: 'row',
         flexShrink: 0,
-        boxShadow: styles.cardShadow,
+        boxShadow: calmLayout ? 'none' : styles.cardShadow,
         marginLeft: 5,
         marginRight: 5 + getScrollbarWidth(),
-        borderRadius: '4px 4px 0 0',
+        borderRadius: calmLayout ? undefined : '4px 4px 0 0',
         borderBottom: '1px solid ' + theme.tableBorder,
         '& .hover-visible': {
           opacity: 0,
@@ -128,7 +132,16 @@ export const BudgetTotals = memo(function BudgetTotals({
             />
           )}
         </Button>
-        <View style={{ flexGrow: '1' }}>
+        <View
+          style={{
+            flexGrow: 1,
+            ...(calmLayout && {
+              fontSize: layout.tableHeaderSize,
+              letterSpacing: layout.tableHeaderTracking,
+              textTransform: layout.tableHeaderTransform,
+            }),
+          }}
+        >
           <Trans>Category</Trans>
         </View>
         <Button
@@ -159,6 +172,8 @@ export const BudgetTotals = memo(function BudgetTotals({
                 expandAllCategories();
               } else if (type === 'collapseAllCategories') {
                 collapseAllCategories();
+              } else if (type === 'calm-layout') {
+                toggleCalmLayout?.();
               }
               setMenuOpen(false);
             }}
@@ -175,6 +190,15 @@ export const BudgetTotals = memo(function BudgetTotals({
                 name: 'collapseAllCategories',
                 text: t('Collapse all'),
               },
+              ...(toggleCalmLayout
+                ? [
+                    {
+                      name: 'calm-layout',
+                      text: t('Calm budget layout'),
+                      toggle: calmLayout,
+                    },
+                  ]
+                : []),
             ]}
           />
         </Popover>

@@ -11,7 +11,7 @@ import {
 import { Popover } from '@actual-app/components/popover';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
-import { theme } from '@actual-app/components/theme';
+import { layout, theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
@@ -34,7 +34,10 @@ import type { CategoryGroupMonthProps, CategoryMonthProps } from '..';
 
 import { BalanceMovementMenu } from './BalanceMovementMenu';
 import { BudgetMenu } from './BudgetMenu';
+import { formatCalmBudgetAmount } from './calmBudget';
+import { useEnvelopeBudget } from './EnvelopeBudgetContext';
 import { IncomeMenu } from './IncomeMenu';
+import { SpentProgress } from './SpentProgress';
 
 export function useEnvelopeSheetName<
   FieldName extends SheetFields<'envelope-budget'>,
@@ -73,7 +76,32 @@ const cellStyle: CSSProperties = {
   fontWeight: 600,
 };
 
+const calmHeaderLabelStyle: CSSProperties = {
+  fontSize: layout.tableHeaderSize,
+  letterSpacing: layout.tableHeaderTracking,
+  textTransform: layout.tableHeaderTransform,
+};
+
+function negativeBalancePill(value: number): CSSProperties {
+  return value < 0
+    ? {
+        color: theme.budgetNumberNegative,
+        backgroundColor: theme.budgetNumberNegativeBackground,
+        borderRadius: layout.radiusSm,
+        paddingInline: 4,
+        marginInline: -4,
+      }
+    : {};
+}
+
 export const BudgetTotalsMonth = memo(function BudgetTotalsMonth() {
+  const { calmLayout } = useEnvelopeBudget();
+  const labelStyle = calmLayout ? calmHeaderLabelStyle : undefined;
+  const format = useFormat();
+  const formatter = calmLayout
+    ? (value: number) =>
+        formatCalmBudgetAmount(value, value => format(value, 'financial'))
+    : undefined;
   return (
     <View
       style={{
@@ -82,11 +110,11 @@ export const BudgetTotalsMonth = memo(function BudgetTotalsMonth() {
         marginRight: styles.monthRightPadding,
         paddingTop: 10,
         paddingBottom: 10,
-        backgroundColor: theme.budgetCurrentMonth,
+        backgroundColor: calmLayout ? undefined : theme.budgetCurrentMonth,
       }}
     >
       <View style={headerLabelStyle}>
-        <Text style={{ color: theme.tableHeaderText }}>
+        <Text style={{ color: theme.tableHeaderText, ...labelStyle }}>
           <Trans>Budgeted</Trans>
         </Text>
         <EnvelopeCellValue
@@ -94,27 +122,36 @@ export const BudgetTotalsMonth = memo(function BudgetTotalsMonth() {
           type="financial"
         >
           {props => (
-            <CellValueText {...props} value={-props.value} style={cellStyle} />
+            <CellValueText
+              {...props}
+              value={-props.value}
+              style={cellStyle}
+              formatter={formatter}
+            />
           )}
         </EnvelopeCellValue>
       </View>
       <View style={headerLabelStyle}>
-        <Text style={{ color: theme.tableHeaderText }}>
+        <Text style={{ color: theme.tableHeaderText, ...labelStyle }}>
           <Trans>Spent</Trans>
         </Text>
         <EnvelopeCellValue binding={envelopeBudget.totalSpent} type="financial">
-          {props => <CellValueText {...props} style={cellStyle} />}
+          {props => (
+            <CellValueText {...props} style={cellStyle} formatter={formatter} />
+          )}
         </EnvelopeCellValue>
       </View>
       <View style={headerLabelStyle}>
-        <Text style={{ color: theme.tableHeaderText }}>
+        <Text style={{ color: theme.tableHeaderText, ...labelStyle }}>
           <Trans>Balance</Trans>
         </Text>
         <EnvelopeCellValue
           binding={envelopeBudget.totalBalance}
           type="financial"
         >
-          {props => <CellValueText {...props} style={cellStyle} />}
+          {props => (
+            <CellValueText {...props} style={cellStyle} formatter={formatter} />
+          )}
         </EnvelopeCellValue>
       </View>
     </View>
@@ -122,16 +159,23 @@ export const BudgetTotalsMonth = memo(function BudgetTotalsMonth() {
 });
 
 export function IncomeHeaderMonth() {
+  const { calmLayout } = useEnvelopeBudget();
   return (
     <Row
       style={{
         color: theme.tableHeaderText,
         alignItems: 'center',
         paddingRight: 10,
-        backgroundColor: theme.budgetCurrentMonth,
+        backgroundColor: calmLayout ? undefined : theme.budgetCurrentMonth,
       }}
     >
-      <View style={{ flex: 1, textAlign: 'right' }}>
+      <View
+        style={{
+          flex: 1,
+          textAlign: 'right',
+          ...(calmLayout && calmHeaderLabelStyle),
+        }}
+      >
         <Trans>Received</Trans>
       </View>
     </Row>
@@ -143,15 +187,23 @@ export const ExpenseGroupMonth = memo(function ExpenseGroupMonth({
   group,
 }: CategoryGroupMonthProps) {
   const { id } = group;
+  const { calmLayout } = useEnvelopeBudget();
+  const format = useFormat();
+  const formatter = calmLayout
+    ? (value: string) =>
+        formatCalmBudgetAmount(value, value => format(value, 'financial'))
+    : undefined;
 
   return (
     <View
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: monthUtils.isCurrentMonth(month)
-          ? theme.budgetHeaderCurrentMonth
-          : theme.budgetHeaderOtherMonth,
+        backgroundColor: calmLayout
+          ? undefined
+          : monthUtils.isCurrentMonth(month)
+            ? theme.budgetHeaderCurrentMonth
+            : theme.budgetHeaderOtherMonth,
       }}
     >
       <EnvelopeSheetCell
@@ -159,9 +211,11 @@ export const ExpenseGroupMonth = memo(function ExpenseGroupMonth({
         width="flex"
         textAlign="right"
         style={{ fontWeight: 600, ...styles.tnum }}
+        formatter={formatter}
         valueProps={{
           binding: envelopeBudget.groupBudgeted(id),
           type: 'financial',
+          getValueStyle: calmLayout ? makeAmountGrey : undefined,
         }}
       />
       <EnvelopeSheetCell
@@ -169,9 +223,11 @@ export const ExpenseGroupMonth = memo(function ExpenseGroupMonth({
         width="flex"
         textAlign="right"
         style={{ fontWeight: 600, ...styles.tnum }}
+        formatter={formatter}
         valueProps={{
           binding: envelopeBudget.groupSumAmount(id),
           type: 'financial',
+          getValueStyle: calmLayout ? makeAmountGrey : undefined,
         }}
       />
       <EnvelopeSheetCell
@@ -183,9 +239,16 @@ export const ExpenseGroupMonth = memo(function ExpenseGroupMonth({
           paddingRight: styles.monthRightPadding,
           ...styles.tnum,
         }}
+        formatter={formatter}
         valueProps={{
           binding: envelopeBudget.groupBalance(id),
           type: 'financial',
+          getValueStyle: calmLayout
+            ? value => ({
+                ...makeAmountGrey(value),
+                ...negativeBalancePill(value),
+              })
+            : undefined,
         }}
       />
     </View>
@@ -202,6 +265,9 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
 }: CategoryMonthProps) {
   const { t } = useTranslation();
   const format = useFormat();
+  const { calmLayout } = useEnvelopeBudget();
+  const calmFormatter = (value: number | string | null) =>
+    formatCalmBudgetAmount(value, value => format(value, 'financial'));
 
   const budgetMenuTriggerRef = useRef(null);
   const balanceMenuTriggerRef = useRef(null);
@@ -263,9 +329,11 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: monthUtils.isCurrentMonth(month)
-          ? theme.budgetCurrentMonth
-          : theme.budgetOtherMonth,
+        backgroundColor: calmLayout
+          ? undefined
+          : monthUtils.isCurrentMonth(month)
+            ? theme.budgetCurrentMonth
+            : theme.budgetOtherMonth,
         '& .hover-visible': {
           opacity: 0,
           transition: 'opacity .25s',
@@ -404,12 +472,13 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
             cursor: 'default',
             margin: 1,
             padding: '0 4px',
-            borderRadius: 4,
+            borderRadius: calmLayout ? layout.radiusSm : 4,
             ':hover': {
               boxShadow: 'inset 0 0 0 1px ' + theme.pageTextSubdued, //remove mobile color variable
               backgroundColor: theme.budgetCurrentMonth,
             },
           }}
+          formatter={calmLayout ? calmFormatter : undefined}
           valueProps={{
             binding: envelopeBudget.catBudgeted(category.id),
             type: 'financial',
@@ -476,16 +545,28 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
             binding={envelopeBudget.catSumAmount(category.id)}
             type="financial"
           >
-            {props => (
-              <CellValueText
-                {...props}
-                className={css({
-                  cursor: 'pointer',
-                  ':hover': { textDecoration: 'underline' },
-                  ...makeAmountGrey(props.value),
-                })}
-              />
-            )}
+            {props => {
+              const amount = (
+                <CellValueText
+                  {...props}
+                  formatter={calmLayout ? calmFormatter : undefined}
+                  className={css({
+                    cursor: 'pointer',
+                    ':hover': { textDecoration: 'underline' },
+                    ...(calmLayout && { color: theme.pageTextLight }),
+                    ...makeAmountGrey(props.value),
+                  })}
+                />
+              );
+              return calmLayout ? (
+                <View style={{ alignItems: 'flex-end', minWidth: 0 }}>
+                  {amount}
+                  <SpentProgress categoryId={category.id} spent={props.value} />
+                </View>
+              ) : (
+                amount
+              );
+            }}
           </EnvelopeCellValue>
         </View>
       </Field>
@@ -524,7 +605,21 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
             budgeted={envelopeBudget.catBudgeted(category.id)}
             longGoal={envelopeBudget.catLongGoal(category.id)}
             tooltipDisabled={balanceMenuOpen}
-          />
+          >
+            {calmLayout
+              ? ({ value, ...props }) => (
+                  <CellValueText
+                    {...props}
+                    value={value}
+                    formatter={calmFormatter}
+                    style={{
+                      ...makeAmountGrey(value),
+                      ...negativeBalancePill(value),
+                    }}
+                  />
+                )
+              : undefined}
+          </BalanceWithCarryover>
         </Button>
 
         <Popover
@@ -555,6 +650,7 @@ type IncomeGroupMonthProps = {
   month: string;
 };
 export function IncomeGroupMonth({ month }: IncomeGroupMonthProps) {
+  const { calmLayout } = useEnvelopeBudget();
   return (
     <View style={{ flex: 1 }}>
       <EnvelopeSheetCell
@@ -565,9 +661,11 @@ export function IncomeGroupMonth({ month }: IncomeGroupMonthProps) {
           fontWeight: 600,
           paddingRight: styles.monthRightPadding,
           ...styles.tnum,
-          backgroundColor: monthUtils.isCurrentMonth(month)
-            ? theme.budgetHeaderCurrentMonth
-            : theme.budgetHeaderOtherMonth,
+          backgroundColor: calmLayout
+            ? undefined
+            : monthUtils.isCurrentMonth(month)
+              ? theme.budgetHeaderCurrentMonth
+              : theme.budgetHeaderOtherMonth,
         }}
         valueProps={{
           binding: envelopeBudget.groupIncomeReceived,
@@ -585,6 +683,7 @@ export function IncomeCategoryMonth({
   onShowActivity,
   onBudgetAction,
 }: CategoryMonthProps) {
+  const { calmLayout } = useEnvelopeBudget();
   const incomeMenuTriggerRef = useRef(null);
   const [incomeMenuOpen, setIncomeMenuOpen] = useState(false);
   const [incomePosition, setIncomePosition] = useState({
@@ -614,9 +713,11 @@ export function IncomeCategoryMonth({
         style={{
           textAlign: 'right',
           ...(isLast && { borderBottomWidth: 0 }),
-          backgroundColor: monthUtils.isCurrentMonth(month)
-            ? theme.budgetCurrentMonth
-            : theme.budgetOtherMonth,
+          backgroundColor: calmLayout
+            ? undefined
+            : monthUtils.isCurrentMonth(month)
+              ? theme.budgetCurrentMonth
+              : theme.budgetOtherMonth,
         }}
       >
         <View

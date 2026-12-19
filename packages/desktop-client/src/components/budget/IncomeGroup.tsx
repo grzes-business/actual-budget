@@ -6,6 +6,7 @@ import type { CategoryGroupEntity } from '@actual-app/core/types/models';
 
 import { Row } from '#components/table';
 
+import { useEnvelopeBudget } from './envelope/EnvelopeBudgetContext';
 import { RenderMonths } from './RenderMonths';
 import { SidebarGroup } from './SidebarGroup';
 
@@ -36,12 +37,15 @@ export function IncomeGroup({
   onShowNewCategory,
 }: IncomeGroupProps) {
   const { IncomeGroupComponent: MonthComponent } = useBudgetComponents();
+  const { calmLayout } = useEnvelopeBudget();
   return (
     <Row
       collapsed
       style={{
         fontWeight: 600,
-        backgroundColor: theme.budgetHeaderCurrentMonth, //use budget color
+        backgroundColor: calmLayout
+          ? undefined
+          : theme.budgetHeaderCurrentMonth,
       }}
     >
       <SidebarGroup

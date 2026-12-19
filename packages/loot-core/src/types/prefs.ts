@@ -101,6 +101,8 @@ export type LocalPrefs = Partial<{
   'sidebar.accountsOpenState': Record<string, boolean>;
   'expand-splits': boolean;
   'budget.collapsed': string[];
+  'budget.calmLayout': boolean;
+  'budget.categoryFilter': 'all' | 'overspent' | 'underfunded';
   'budget.summaryCollapsed': boolean;
   'budget.showHiddenCategories': boolean;
   'budget.startMonth': string;

@@ -42,13 +42,21 @@ export function MonthsProvider({
   type,
   children,
 }: MonthsProviderProps) {
-  const endMonth = monthUtils.addMonths(startMonth, numMonths - 1);
-  const bounds = getValidMonthBounds(monthBounds, startMonth, endMonth);
-  const months = monthUtils.rangeInclusive(bounds.start, bounds.end);
+  const months = getVisibleBudgetMonths(startMonth, numMonths, monthBounds);
 
   return (
     <MonthsContext.Provider value={{ months, type }}>
       {children}
     </MonthsContext.Provider>
   );
+}
+
+export function getVisibleBudgetMonths(
+  startMonth: string | undefined,
+  numMonths: number,
+  monthBounds: MonthBounds,
+) {
+  const endMonth = monthUtils.addMonths(startMonth, numMonths - 1);
+  const bounds = getValidMonthBounds(monthBounds, startMonth, endMonth);
+  return monthUtils.rangeInclusive(bounds.start, bounds.end);
 }

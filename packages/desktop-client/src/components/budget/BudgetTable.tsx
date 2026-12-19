@@ -19,7 +19,10 @@ import { useLocalPref } from '#hooks/useLocalPref';
 import { BudgetCategories } from './BudgetCategories';
 import { BudgetSummaries } from './BudgetSummaries';
 import { BudgetTotals } from './BudgetTotals';
-import { MonthsProvider } from './MonthsContext';
+import { BudgetAttentionFilters } from './envelope/BudgetAttentionFilters';
+import { useEnvelopeBudget } from './envelope/EnvelopeBudgetContext';
+import { useBudgetCategoryMatches } from './envelope/useBudgetCategoryMatches';
+import { getVisibleBudgetMonths, MonthsProvider } from './MonthsContext';
 import type { MonthBounds } from './MonthsContext';
 import {
   findSortDown,
@@ -58,6 +61,8 @@ type BudgetTableProps = {
   onBudgetAction: (month: string, type: string, args: unknown) => void;
 };
 
+const emptyCategoryGroups: CategoryGroupEntity[] = [];
+
 export function BudgetTable(props: BudgetTableProps) {
   const {
     type,
@@ -77,13 +82,28 @@ export function BudgetTable(props: BudgetTableProps) {
     onBudgetAction,
   } = props;
 
-  const { data: { grouped: categoryGroups } = { grouped: [] } } =
-    useCategories();
+  const { data } = useCategories();
+  const categoryGroups = data?.grouped ?? emptyCategoryGroups;
   const [collapsedGroupIds = [], setCollapsedGroupIdsPref] =
     useLocalPref('budget.collapsed');
   const [showHiddenCategories, setShowHiddenCategoriesPef] = useLocalPref(
     'budget.showHiddenCategories',
   );
+  const { calmLayout } = useEnvelopeBudget();
+  const [categoryFilter = 'all', setCategoryFilter] = useLocalPref(
+    'budget.categoryFilter',
+  );
+  const visibleMonths = useMemo(
+    () => getVisibleBudgetMonths(startMonth, numMonths, monthBounds),
+    [startMonth, numMonths, monthBounds],
+  );
+  const matches = useBudgetCategoryMatches(
+    calmLayout,
+    categoryGroups,
+    visibleMonths,
+    !!showHiddenCategories,
+  );
+  const matchingExpenseIds = matches?.[categoryFilter];
   const [categoryExpandedStatePref] = useGlobalPref('categoryExpandedState');
   const categoryExpandedState = categoryExpandedStatePref ?? 0;
   const [editing, setEditing] = useState<{ id: string; cell: string } | null>(
@@ -166,12 +186,20 @@ export function BudgetTable(props: BudgetTableProps) {
   const moveVertically = (dir: 1 | -1) => {
     const flattened = categoryGroups.reduce(
       (all, group) => {
+        if (
+          matchingExpenseIds &&
+          (group.is_income || (group.hidden && !showHiddenCategories))
+        ) {
+          return all;
+        }
         if (collapsedGroupIds.includes(group.id)) {
           return all.concat({ id: group.id, isGroup: true });
         }
         return all.concat([
           { id: group.id, isGroup: true },
-          ...(group?.categories || []),
+          ...(group.categories ?? []).filter(
+            cat => !matchingExpenseIds || matchingExpenseIds.has(cat.id),
+          ),
         ]);
       },
       [] as Array<
@@ -261,6 +289,13 @@ export function BudgetTable(props: BudgetTableProps) {
         }),
       }}
     >
+      {matches && (
+        <BudgetAttentionFilters
+          matches={matches}
+          filter={categoryFilter}
+          onChange={setCategoryFilter}
+        />
+      )}
       <View
         style={{
           flexDirection: 'row',
@@ -314,6 +349,9 @@ export function BudgetTable(props: BudgetTableProps) {
             <SchedulesProvider query={schedulesQuery}>
               <BudgetCategories
                 categoryGroups={categoryGroups}
+                matchingExpenseIds={
+                  categoryFilter !== 'all' ? matchingExpenseIds : undefined
+                }
                 editingCell={editing}
                 onEditMonth={onEditMonth}
                 onEditName={onEditName}

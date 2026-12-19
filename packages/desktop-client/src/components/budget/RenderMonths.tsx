@@ -7,6 +7,7 @@ import * as monthUtils from '@actual-app/core/shared/months';
 
 import { SheetNameProvider } from '#hooks/useSheetName';
 
+import { useEnvelopeBudget } from './envelope/EnvelopeBudgetContext';
 import { MonthsContext } from './MonthsContext';
 
 type RenderMonthsProps = {
@@ -16,6 +17,7 @@ type RenderMonthsProps = {
 
 export function RenderMonths({ children, style }: RenderMonthsProps) {
   const { months } = useContext(MonthsContext);
+  const { calmLayout, currentMonth } = useEnvelopeBudget();
 
   return months.map((month, index) => (
     <SheetNameProvider key={index} name={monthUtils.sheetForMonth(month)}>
@@ -24,6 +26,10 @@ export function RenderMonths({ children, style }: RenderMonthsProps) {
           flex: 1,
           borderLeft: '1px solid ' + theme.tableBorder,
           ...style,
+          ...(calmLayout &&
+            month === currentMonth && {
+              backgroundColor: theme.budgetCurrentMonth,
+            }),
         }}
       >
         {typeof children === 'function' ? children({ month }) : children}

@@ -18,6 +18,7 @@ import type {
 import { Row, ROW_HEIGHT } from '#components/table';
 import { useDragRef } from '#hooks/useDragRef';
 
+import { useEnvelopeBudget } from './envelope/EnvelopeBudgetContext';
 import { RenderMonths } from './RenderMonths';
 import { SidebarGroup } from './SidebarGroup';
 
@@ -25,6 +26,7 @@ import { useBudgetComponents } from '.';
 
 type ExpenseGroupProps = {
   group: ComponentProps<typeof SidebarGroup>['group'];
+  visibleCategoryCount?: number;
   collapsed: boolean;
   editingCell: { id: string; cell: string } | null;
   dragState: DragState<CategoryEntity> | DragState<CategoryGroupEntity> | null;
@@ -46,6 +48,7 @@ type ExpenseGroupProps = {
 
 export function ExpenseGroup({
   group,
+  visibleCategoryCount,
   collapsed,
   editingCell,
   dragState,
@@ -61,6 +64,7 @@ export function ExpenseGroup({
   onShowNewCategory,
 }: ExpenseGroupProps) {
   const dragging = dragState && dragState.item === group;
+  const { calmLayout } = useEnvelopeBudget();
 
   const { dragRef } = useDraggable({
     type: 'group',
@@ -95,7 +99,9 @@ export function ExpenseGroup({
       style={{
         fontWeight: 600,
         opacity: group.hidden ? 0.33 : undefined,
-        backgroundColor: theme.budgetHeaderCurrentMonth, //use budget colors
+        backgroundColor: calmLayout
+          ? undefined
+          : theme.budgetHeaderCurrentMonth,
       }}
     >
       {dragState && !dragState.preview && dragState.type === 'group' && (
@@ -107,7 +113,9 @@ export function ExpenseGroup({
             right: 0,
             height: collapsed
               ? ROW_HEIGHT - 1
-              : (1 + group.categories.length) * (ROW_HEIGHT - 1) + 1,
+              : (1 + (visibleCategoryCount ?? group.categories.length)) *
+                  (ROW_HEIGHT - 1) +
+                1,
             zIndex: 10000,
           }}
         >
