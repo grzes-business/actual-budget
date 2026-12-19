@@ -50,7 +50,7 @@ type InstallerState = {
 
 export function ThemeSettings() {
   const { t } = useTranslation();
-  const { isNarrowWidth } = useResponsive();
+  const { isNarrowWidth, isWideWidth } = useResponsive();
   const [theme, switchTheme] = useTheme();
   const [lightTheme, switchLightTheme] = usePreferredLightTheme();
   const [darkTheme, switchDarkTheme] = usePreferredDarkTheme();
@@ -278,6 +278,7 @@ export function ThemeSettings() {
           {creatorMode && (
             <ThemeCreatorPanel
               mode={creatorMode}
+              isCompact={!isWideWidth}
               editing={editingTheme}
               key={editingTheme?.id ?? 'new'}
               onClose={() => {

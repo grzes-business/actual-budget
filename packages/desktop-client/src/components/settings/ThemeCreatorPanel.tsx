@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
+import { Dialog, Modal, ModalOverlay } from 'react-aria-components';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
@@ -8,6 +9,7 @@ import { layout, theme } from '@actual-app/components/theme';
 import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
+import { MODAL_Z_INDEX } from '#components/common/Modal';
 import { useGlobalPref } from '#hooks/useGlobalPref';
 import {
   accentTextFor,
@@ -33,6 +35,7 @@ export type ThemeCreatorPanelProps = {
   onClose: () => void;
   editing?: SavedCustomTheme;
   onEditTokens?: (css: string) => void;
+  isCompact?: boolean;
 };
 
 const PANEL_WIDTH = 380;
@@ -42,6 +45,7 @@ export function ThemeCreatorPanel({
   onClose,
   editing,
   onEditTokens,
+  isCompact = false,
 }: ThemeCreatorPanelProps) {
   const { t } = useTranslation();
   const [savedJson, setSavedJson] = useGlobalPref('savedCustomThemes');
@@ -195,7 +199,7 @@ export function ThemeCreatorPanel({
     );
   }
 
-  return (
+  const panel = (
     <View
       role="region"
       aria-label={t('Theme creator')}
@@ -206,7 +210,7 @@ export function ThemeCreatorPanel({
         padding: spacing.lg,
         gap: spacing.md,
         color: theme.pageText,
-        borderLeft: `1px solid ${theme.tableBorder}`,
+        borderLeft: isCompact ? undefined : `1px solid ${theme.tableBorder}`,
         flexShrink: 0,
       }}
     >
@@ -299,11 +303,22 @@ export function ThemeCreatorPanel({
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gap: spacing.sm,
+        }}
+      >
         {SEED_KEYS.map(key => (
           <label
             key={key}
-            style={{ display: 'flex', alignItems: 'center', gap: 6 }}
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: spacing.xs,
+            }}
           >
             <input
               type="color"
@@ -406,5 +421,40 @@ export function ThemeCreatorPanel({
         )}
       </View>
     </View>
+  );
+
+  if (!isCompact) return panel;
+
+  return (
+    <ModalOverlay
+      isOpen
+      onOpenChange={open => {
+        if (!open) onClose();
+      }}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: MODAL_Z_INDEX,
+        display: 'grid',
+        gridTemplateRows: 'minmax(0, 1fr)',
+        placeItems: 'center',
+        padding: spacing.md,
+        backdropFilter: 'blur(1px) brightness(0.9)',
+      }}
+    >
+      <Modal
+        style={{
+          maxWidth: '100%',
+          maxHeight: '100%',
+          minHeight: 0,
+          overflowY: 'auto',
+          backgroundColor: theme.modalBackground,
+          borderRadius: layout.radius,
+          boxShadow: styles.shadowLarge.boxShadow,
+        }}
+      >
+        <Dialog aria-label={t('Theme creator')}>{panel}</Dialog>
+      </Modal>
+    </ModalOverlay>
   );
 }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ThemeCreatorPanel } from './ThemeCreatorPanel';
@@ -13,6 +13,26 @@ describe('ThemeCreatorPanel', () => {
     expect(
       screen.getByRole('region', { name: 'Theme creator' }),
     ).toHaveAttribute('data-mode', 'dark');
+  });
+
+  it('keeps the draft when entering the compact dialog and can cancel there', () => {
+    const onClose = vi.fn();
+    const { rerender } = render(
+      <ThemeCreatorPanel mode="dark" onClose={onClose} />,
+    );
+    fireEvent.change(screen.getByLabelText('Name'), {
+      target: { value: 'Night desk' },
+    });
+
+    rerender(<ThemeCreatorPanel mode="dark" isCompact onClose={onClose} />);
+
+    const dialog = screen.getByRole('dialog', { name: 'Theme creator' });
+    expect(within(dialog).getByLabelText('Name')).toHaveValue('Night desk');
+    expect(
+      within(dialog).getByRole('button', { name: 'Save theme' }),
+    ).toBeEnabled();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });
 
